@@ -1,0 +1,57 @@
+# 01 — Architectural Anti-Patterns & Security Threat Baseline
+
+> [!CAUTION]
+> **Design Rationale:** Enterprise HRMS platforms hold an organization's most sensitive assets—executive compensation, government IDs (Aadhaar/PAN), bank accounts, biometric face embeddings, and termination/PIP records. This document catalogs the **15 critical security vulnerability classes and architectural bottlenecks** common in legacy enterprise HRMS deployments so that every single one is **eliminated structurally by design** in this greenfield multi-tenant SaaS platform.
+
+---
+
+## 1. Enterprise HRMS Architectural Anti-Patterns Eliminated by Design
+
+### 1.1 Backend Anti-Patterns Replaced
+- **Generic Dynamic CRUD Proxies (`/api/db/:module/:model/:view`)**: Exposing arbitrary model/view/field/filter strings over HTTP creates massive IDOR, mass-assignment, and schema-enumeration surfaces. **Replaced by:** Explicit, versioned, strongly-typed NestJS + Fastify REST/OpenAPI 3.1 controllers with strict Zod `.strict()` DTOs.
+- **Fragmented Multi-DB NoSQL Denormalization (`alsoUpdateIn` fan-out)**: Splitting Employee, Attendance, and Payroll across unlinked document databases forces synchronous 10-collection fan-out writes, causing slow saves, partial drift, and transaction timeouts. **Replaced by:** Normalized PostgreSQL 16 ACID relational tables with strict foreign keys and a single canonical `employees` source of truth.
+- **In-Process Loopback HTTP Interception & Global Mutable Contexts**: Passing request state through Node `global` hacks or fake Axios interceptors bypasses middleware and breaks horizontal scaling. **Replaced by:** Typed NestJS dependency injection, clean module facade boundaries (`eslint-plugin-boundaries`), and per-transaction PostgreSQL `SET LOCAL` security contexts.
+- **Detached Unmonitored Jobs & Single-Pod Crons**: Running bulk payroll generation, PDF payslip zips, and crons inside the interactive HTTP event loop starves user traffic and loses jobs on restart. **Replaced by:** Isolated BullMQ worker pods (`payroll-calc`, `tax-calc`, `doc-render`, `excel-io`, `biometric-sync`, `notifications`, `integrations`) with distributed Redis locks and SSE live progress.
+
+### 1.2 Frontend Anti-Patterns Replaced
+- **Client-Only SPA Shells Inside SSR Frameworks**: Wrapping the entire app in a single `'use client'` router forfeits React Server Components, streaming SSR, and Edge auth checks. **Replaced by:** True Next.js 15 App Router layouts with RSC by default, Edge session middleware, and leaf interactive islands.
+- **Cross-Platform Wrapper & Library Bloat**: Combining `react-native-web`, multiple UI kits, multiple date/chart/editor libraries, and disabled TypeScript/React checks destroys mobile performance (`LCP > 5s`). **Replaced by:** Pure web Tailwind CSS v4 + shadcn/ui (Radix) + TanStack Table/Virtual + strict TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`) + Serwist PWA (`<= 180 KB` initial gzipped JS, Lighthouse `>= 95`).
+- **Fixed Desktop-Width (`1000px`) Modals**: Trapping complex forms in desktop-sized centered modals breaks mobile ergonomics. **Replaced by:** Adaptive slide-over sheets on desktop → swipeable bottom sheets on mobile, dedicated deep-linkable pages for multi-section workflows, and `<AdaptiveDataView />` (table on desktop → stacked summary cards on mobile).
+
+---
+
+## 2. Fifteen Mandatory Security Threat Classes Eliminated (`SEC-01` – `SEC-15`)
+
+Every threat below is enforced mechanically across Layers 1–5 (`03_security_rbac_abac_and_data_isolation.md`) and verified in CI (`07_testing_qa_and_95_plus_quality_gates.md`):
+
+| ID | Severity | Vulnerability Class in Legacy HRMS Systems | Real-World Exploit Impact | Structural Mitigation in HRMS v2 |
+|---|---|---|---|---|
+| **SEC-01** | **CRITICAL** | **Opt-In / Partial Data-Layer RBAC** | Endpoints/models without explicit opt-in guards allow any employee to query executive salaries, payslips, tax records, or HR files. | Global **Deny-by-Default** NestJS guard (`@RequirePermission`) + mandatory PostgreSQL `FORCE ROW LEVEL SECURITY` on every tenant table. |
+| **SEC-02** | **CRITICAL** | **Flat Role Models With Zero Rank Hierarchy** | Granting an HR Executive or Store Manager `employee:read` lets them inspect Directors, VPs, HR Heads, or Payroll Admins in the same org. | Immutable **9-Tier Role Rank Hierarchy (`L0`–`L8`)** enforcing strict `target.sensitivity_rank < actor.max_rank` + **Executive Comp Shield** (`is_confidential_comp`). |
+| **SEC-03** | **CRITICAL** | **Unguarded Custom Export / Action Controllers** | Custom routes (Master Sheet Excel, document ZIPs, Income Tax verify/freeze, Form 24Q, attendance overrides) check only org membership, not caller authority. | Every controller method requires explicit `@RequirePermission(...)`, runs inside an RLS-scoped transaction, and passes ABAC scope checks. |
+| **SEC-04** | **CRITICAL** | **Client-Spoofable User Context Parameters** | Allowing client query/body objects to overwrite server-injected `_CurrentUser` or `employee_id` context hijacks view filters. | Identity is derived strictly from verified EdDSA `HttpOnly` JWT cookies; Zod `.strict()` rejects unknown fields; RLS binds `SET LOCAL app.*` from server context only. |
+| **SEC-05** | **CRITICAL** | **Direct IDOR on `detail`, `approve`, and `download` Routes** | Passing another employee's ID to payslip, pay-structure approval, or tax detail endpoints leaks or approves foreign records. | PostgreSQL RLS filters every `SELECT`/`UPDATE` by tenant + rank + scope; approval endpoints enforce Segregation of Duties (`approver != subject`). |
+| **SEC-06** | **HIGH** | **Unchecked `INSERT` Ownership Forgery** | Skipping row-level ownership checks on `POST` lets low-rank users submit leaves, claims, or resignations targeting another employee. | Every `INSERT` RLS policy enforces `WITH CHECK (employee_id = app.employee_id AND status IN ('draft','pending'))` unless caller holds explicit on-behalf permission + rank ceiling. |
+| **SEC-07** | **HIGH** | **One-Shot / Fail-Open Client Route Guards** | Client guards that skip re-validation after initial load or allow access when permission state is empty leak restricted screens. | Next.js Edge Middleware gates every route server-side; all authorization decisions are enforced authoritatively by the API + PostgreSQL RLS (fail-closed). |
+| **SEC-08** | **HIGH** | **Cosmetic Substring URL Access Rules** | Gating pages via `pathname.includes('manager')` or mutable client flags is trivially bypassed via direct API calls. | Static server-owned Permission Catalog (`module.resource:action`) paired with signed role claims — zero substring route checks. |
+| **SEC-09** | **HIGH** | **Over-Privileged User Context Objects** | Loading 40+ columns including password hashes, OTPs, reset tokens, and biometric embeddings onto `req.user` risks accidental log/JSON leaks and hurts latency. | Lightweight JWT + Redis session profile; explicit static Response DTOs via Zod; credential/biometric columns excluded at ORM repository layer. |
+| **SEC-10** | **HIGH** | **Unrestricted Schema / Metadata Enumeration** | Exposing `/api/db/schema` or view metadata to low-privilege users lets attackers map every model and field across the platform. | No generic schema introspection endpoints; OpenAPI spec disabled or restricted to authenticated platform admins in production. |
+| **SEC-11** | **HIGH** | **Plaintext PII, Financial & Biometric Data at Rest** | Storing Aadhaar, PAN, Landlord PAN, Bank Accounts, and Face Embeddings in plaintext exposes the entire workforce on any backup/query leak. | Dedicated `employee_pii_vault` with KMS envelope **AES-256-GCM** encryption, **HMAC-SHA256** blind indexes, masked default DTOs, and audited `pii.*:unmask`. |
+| **SEC-12** | **MEDIUM-HIGH** | **In-Process Memory Permission Cache** | Local `Map` caches without invalidation leave terminated admins active on sibling pods during TTL windows. | Distributed Redis permission cache keyed by `permVersion` with Redis Pub/Sub invalidation (< 50ms global revocation across all pods). |
+| **SEC-13** | **MEDIUM-HIGH** | **Swallowed `403 Forbidden` Error Semantics** | Wrapping authorization errors into generic `500 Internal Server Error` breaks client handling and blinds security alerting. | Structured NestJS exception filter preserves exact `401`/`403` error codes (`RANK_CEILING_VIOLATION`, `SELF_APPROVAL_FORBIDDEN`) and feeds anomaly alerts. |
+| **SEC-14** | **MEDIUM** | **Oversized JSON Limits & Unscanned Uploads** | Allowing `50 MB` JSON bodies everywhere invites memory DoS; direct server uploads expose pods to malware. | `1 MB` default JSON body cap; direct-to-S3 presigned PUT uploads (`<= 10 MB`), magic-byte MIME validation, and async ClamAV scanning. |
+| **SEC-15** | **HIGH** | **JWT Access Tokens in WebSocket / URL Query Strings** | Passing `?token=<jwt>` on WebSocket upgrades leaks live tokens into reverse-proxy, CDN, and APM access logs. | SSE/WebSocket gateways authenticate exclusively via `__Host-access_token` `HttpOnly` cookies or 30-second single-use opaque Redis tickets. |
+
+---
+
+## 3. Clean Module Scope Matrix (Locked SaaS Boundary)
+
+| Domain | Disposition | Architectural Ownership |
+|---|---|---|
+| **M0: Core Platform, Auth, Masters & Zero-Trust RBAC/RLS** | **BUILD (Phase 0–1)** | Multi-tenant org branding/settings, 48 normalized masters (`regions → areas → clusters → locations`), 9-tier RBAC/ABAC/RLS, sequences, staged Excel engine, BullMQ jobs, notifications, audit chain |
+| **M1: Employee Lifecycle** | **BUILD (Phase 1)** | Employee 360 + encrypted PII vault, Org Chart, Transfers/Deputations, Replacements, Confirmations, Self-Contained Promotions, PIP, Resignation, Absconding, Clearance/FnF, Dynamic Letters (+ Devanagari), Off-Roll Contractors, Custom Reports |
+| **M2: Attendance & Leave** | **BUILD (Phase 2)** | Pluggable Biometric MSSQL/Webhook connector, Offline-resilient PWA Geofence + MediaPipe Face Liveness punch, Shift Roster, Daily/Monthly Aggregation, Sandwich Rule + `predict-sandwich`, Double-Entry Leave Ledger, Comp-Off FIFO, Heat Map, Scoped Freeze |
+| **M3: Payroll & Reimbursements** | **BUILD (Phase 3)** | Pure deterministic `packages/calc-engine`, Salary Templates & Topological CTC Builder, Monthly/Hourly/Piece-Rate Pay Structures, Monthly Payroll Runs (`draft → hold → finalized → paid`), Arrears & Hold-Release, Reimbursements + Special-Allowance Carve-Out, Statutory PF/ESI/LWF/PTAX/NPS/Bonus/Gratuity, Bank Transfer & Bulk Payslip Zips |
+| **M4: Income Tax** | **BUILD (Phase 4)** | Dedicated first-class Indian Income Tax module: FY-versioned Old vs New 115BAC Slabs, Regime Comparator, Declarations & Proof Review, Variable Pay Single-Month TDS Carving, Tax Sheet, Form 24Q, 68-Col TRACES Annexure II & Form 16 Part B |
+| **M5: Recruitment & Onboarding** | **BUILD (Phase 5)** | Budgeted Seats, Multi-Level Requisitions, Openings, SSR SEO `/careers` Portal, Internal Openings & Referrals, AI Resume Parse/ATS Score, Interviews (Google Meet) & Xobin, Offer Negotiation/Approval/Acceptance, SpringVerify BGV/KYC, Passwordless Reference Checks, Medical, Self-Contained Onboarding Checklists, Atomic `Candidate → Employee` Hire |
+| **Non-Core Modules** *(Overtime, PMS, Tour Claims, Academy/LMS, Productivity, Assets, Tasks, Checklists, R&R, Chat, E-Commerce)* | **PERMANENTLY EXCLUDED** | Strictly out of scope — zero tables, zero API calls, zero hidden couplings |
