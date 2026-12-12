@@ -1,0 +1,14 @@
+{
+  "name": "HRMS Platform",
+  "short_name": "HRMS",
+  "description": "Zero-Trust Multi-Tenant Enterprise HRMS",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "shortcuts": [
+    { "name": "Dashboard", "url": "/dashboard" },
+    { "name": "Roles & RBAC", "url": "/admin/roles" },
+    { "name": "Audit Trail", "url": "/admin/audit" }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "@hrms/testing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run src/security-policy-matrix.spec.ts",
+    "test:security": "vitest run src/rls-security-matrix.integration.spec.ts",
+    "clean": "rm -rf dist coverage"
+  },
+  "dependencies": {
+    "@hrms/contracts": "workspace:*",
+    "@hrms/db": "workspace:*",
+    "@hrms/security": "workspace:*",
+    "drizzle-orm": "^0.43.1",
+    "pg": "^8.15.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "@types/pg": "^8.11.14",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  }
+}

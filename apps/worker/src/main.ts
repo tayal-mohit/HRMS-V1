@@ -1,0 +1,60 @@
+import { Worker } from "bullmq";
+import { Redis } from "ioredis";
+import pino from "pino";
+import { createPgPool } from "@hrms/db";
+import {
+  processCoreJob,
+  type CoreJobPayload,
+} from "./processors/core-jobs.processor.js";
+
+const logger = pino({
+  level: process.env.NODE_ENV === "production" ? "info" : "debug",
+});
+
+async function bootstrapWorker(): Promise<void> {
+  const redisUrl = process.env.REDIS_URL ?? "redis://localhost:6379";
+  const dbUrl =
+    process.env.DATABASE_URL ??
+    "postgresql://hrms_app:hrms_app_dev_password@localhost:5432/hrms";
+
+  const pool = createPgPool(dbUrl, 10);
+  const publisher = new Redis(redisUrl, { maxRetriesPerRequest: null });
+
+  const coreWorker = new Worker<CoreJobPayload>(
+    "core-jobs",
+    async (job) => processCoreJob(job, pool, publisher),
+    {
+      connection: { url: redisUrl },
+      concurrency: 4,
+    }
+  );
+
+  coreWorker.on("completed", (job) => {
+    logger.info({ jobId: job.id, name: job.name }, "Background job completed");
+  });
+
+  coreWorker.on("failed", (job, err) => {
+    logger.error(
+      { jobId: job?.id, name: job?.name, err: err.message },
+      "Background job failed"
+    );
+  });
+
+  const shutdown = async () => {
+    logger.info("Shutting down HRMS BullMQ worker...");
+    await coreWorker.close();
+    await publisher.quit();
+    await pool.end();
+    process.exit(0);
+  };
+
+  process.on("SIGINT", () => void shutdown());
+  process.on("SIGTERM", () => void shutdown());
+
+  logger.info("HRMS BullMQ worker listening on queue [core-jobs]");
+}
+
+bootstrapWorker().catch((err: unknown) => {
+  console.error("Worker startup error:", err);
+  process.exit(1);
+});
