@@ -35,3 +35,12 @@ Standalone, white-label, multi-tenant B2B SaaS Human Resource Management System 
 | 06 | [Modern Responsive UI/UX & PWA Design System](./docs/blueprint/06_modern_ui_ux_and_pwa_design_system.md) | Next.js 15 + Tailwind v4 + shadcn/ui, Adaptive Data Views (Desktop Table → Mobile Cards), Mobile PWA Punch UX, Lighthouse 95+ budget |
 | 07 | [Testing, Security QA & 95%+ Quality Gates](./docs/blueprint/07_testing_qa_and_95_plus_quality_gates.md) | >=95% global coverage, >=99% Calc Engine coverage, 9-role RBAC/IDOR penetration matrix, Playwright E2E, k6 load & CI gates |
 | 08 | [Complete Feature & Capability Matrix](./docs/blueprint/08_complete_feature_capability_matrix.md) | Zero-omission capability traceability across all M0–M5 modules, crons, reports, and PDF outputs |
+
+---
+
+## 3. Demo & Automated Testing Guides (`docs/testing-guides/`)
+
+| Phase | Guide |
+|---|---|
+| Index | [All Phase Demo & Testing Guides](./docs/testing-guides/README.md) |
+| Phase 0 | [Phase 0 — Foundation, Zero-Trust RLS & Browser E2E Guide](./docs/testing-guides/phase-0-demo-and-testing.md) |
