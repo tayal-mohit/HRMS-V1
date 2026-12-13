@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Pool } from "pg";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import {
   DEV_LOC_1,
   DEV_LOC_2,
@@ -434,24 +434,40 @@ describe("PostgreSQL FORCE RLS 9-Role × 5-Scope Penetration Matrix (hrms_app NO
 
   it("RBAC-08: Audit Log Immutability — hrms_app can INSERT/SELECT own org logs, UPDATE and DELETE fail with 42501", async () => {
     const cxoA = mustPersona("cxo@acme.local");
-    const occurredAt = new Date();
-    const rowHash = computeAuditRowHash({
-      prevRowHash: AUDIT_GENESIS_HASH,
-      organizationId: orgAId,
-      occurredAtIso: occurredAt.toISOString(),
-      actorUserId: cxoA.userId,
-      impersonatedUserId: null,
-      action: "security.rls_matrix_probe",
-      resourceType: "security_audit_logs",
-      resourceId: "probe-1",
-      httpStatus: 200,
-      diffJson: { locationProbe: DEV_LOC_2 },
-    });
+    const diffJson = { locationProbe: DEV_LOC_2 };
 
     const insertedId = await withSecurityContext(
       appPool,
       ctxFor("cxo@acme.local", { scopeType: "ORG", canViewConfidentialComp: true }),
       async (tx) => {
+        const latest = await tx
+          .select({
+            rowHash: securityAuditLogs.rowHash,
+            occurredAt: securityAuditLogs.occurredAt,
+          })
+          .from(securityAuditLogs)
+          .where(eq(securityAuditLogs.organizationId, orgAId))
+          .orderBy(desc(securityAuditLogs.occurredAt))
+          .limit(1);
+
+        const prevRowHash = latest[0]?.rowHash ?? AUDIT_GENESIS_HASH;
+        const prevMs = latest[0]?.occurredAt?.getTime() ?? 0;
+        const nowMs = Date.now();
+        const occurredAt = new Date(nowMs <= prevMs ? prevMs + 1 : nowMs);
+
+        const rowHash = computeAuditRowHash({
+          prevRowHash,
+          organizationId: orgAId,
+          occurredAtIso: occurredAt.toISOString(),
+          actorUserId: cxoA.userId,
+          impersonatedUserId: null,
+          action: "security.rls_matrix_probe",
+          resourceType: "security_audit_logs",
+          resourceId: "probe-1",
+          httpStatus: 200,
+          diffJson,
+        });
+
         const rows = await tx
           .insert(securityAuditLogs)
           .values({
@@ -462,7 +478,8 @@ describe("PostgreSQL FORCE RLS 9-Role × 5-Scope Penetration Matrix (hrms_app NO
             resourceType: "security_audit_logs",
             resourceId: "probe-1",
             httpStatus: 200,
-            prevRowHash: AUDIT_GENESIS_HASH,
+            diffJson,
+            prevRowHash,
             rowHash,
           })
           .returning({ id: securityAuditLogs.id });

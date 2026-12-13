@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { HttpStatus, Injectable } from "@nestjs/common";
+import { HttpStatus, Inject, Injectable } from "@nestjs/common";
 import { and, eq, inArray } from "drizzle-orm";
 import {
   APP_ERROR_CODE,
@@ -59,9 +59,9 @@ export class AuthService {
   private readonly env = loadApiEnv();
 
   constructor(
-    private readonly db: DbService,
-    private readonly redis: RedisService,
-    private readonly audit: AuditService
+    @Inject(DbService) private readonly db: DbService,
+    @Inject(RedisService) private readonly redis: RedisService,
+    @Inject(AuditService) private readonly audit: AuditService
   ) {}
 
   async login(

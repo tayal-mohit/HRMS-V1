@@ -1,4 +1,4 @@
-import { Controller, Get } from "@nestjs/common";
+import { Controller, Get, Inject } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { Public } from "../../common/decorators/security.decorators.js";
 import { DbService } from "../../common/services/db.service.js";
@@ -8,8 +8,8 @@ import { RedisService } from "../../common/services/redis.service.js";
 @Controller("v1")
 export class HealthController {
   constructor(
-    private readonly db: DbService,
-    private readonly redis: RedisService
+    @Inject(DbService) private readonly db: DbService,
+    @Inject(RedisService) private readonly redis: RedisService
   ) {}
 
   @Public()

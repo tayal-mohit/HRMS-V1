@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   Post,
   Req,
   Res,
@@ -47,7 +48,7 @@ type ReplyWithCookie = FastifyReply & {
 export class AuthController {
   private readonly env = loadApiEnv();
 
-  constructor(private readonly authService: AuthService) {}
+  constructor(@Inject(AuthService) private readonly authService: AuthService) {}
 
   private attachCookies(reply: ReplyWithCookie, issued: IssuedAuthTokens): void {
     const secure = this.env.COOKIE_SECURE || this.env.NODE_ENV === "production";

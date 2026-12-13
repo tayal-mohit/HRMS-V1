@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Inject,
   Param,
   Patch,
   Post,
@@ -39,7 +40,7 @@ import { CoreService } from "./core.service.js";
 @ApiTags("core")
 @Controller("v1/core")
 export class CoreController {
-  constructor(private readonly core: CoreService) {}
+  constructor(@Inject(CoreService) private readonly core: CoreService) {}
 
   @Get("organization")
   @RequirePermission("core.org:read")

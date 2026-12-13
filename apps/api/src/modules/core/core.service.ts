@@ -1,4 +1,4 @@
-import { HttpStatus, Injectable } from "@nestjs/common";
+import { HttpStatus, Inject, Injectable } from "@nestjs/common";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import ExcelJS from "exceljs";
 import {
@@ -44,10 +44,10 @@ import { StorageService } from "../../common/services/storage.service.js";
 @Injectable()
 export class CoreService {
   constructor(
-    private readonly db: DbService,
-    private readonly redis: RedisService,
-    private readonly audit: AuditService,
-    private readonly storage: StorageService
+    @Inject(DbService) private readonly db: DbService,
+    @Inject(RedisService) private readonly redis: RedisService,
+    @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(StorageService) private readonly storage: StorageService
   ) {}
 
   // ---- Organization White-Label Settings ----

@@ -2,6 +2,7 @@ import {
   type CanActivate,
   type ExecutionContext,
   HttpStatus,
+  Inject,
   Injectable,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
@@ -48,9 +49,9 @@ export class ZeroTrustGuard implements CanActivate {
   private readonly env = loadApiEnv();
 
   constructor(
-    private readonly reflector: Reflector,
-    private readonly db: DbService,
-    private readonly redis: RedisService
+    @Inject(Reflector) private readonly reflector: Reflector,
+    @Inject(DbService) private readonly db: DbService,
+    @Inject(RedisService) private readonly redis: RedisService
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
