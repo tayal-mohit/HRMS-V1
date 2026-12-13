@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { Worker } from "bullmq";
 import { Redis } from "ioredis";
 import pino from "pino";
@@ -6,6 +9,12 @@ import {
   processCoreJob,
   type CoreJobPayload,
 } from "./processors/core-jobs.processor.js";
+
+const workerDir = path.dirname(fileURLToPath(import.meta.url));
+const rootEnvPath = path.resolve(workerDir, "../../../.env");
+if (fs.existsSync(rootEnvPath) && typeof process.loadEnvFile === "function") {
+  process.loadEnvFile(rootEnvPath);
+}
 
 const logger = pino({
   level: process.env.NODE_ENV === "production" ? "info" : "debug",

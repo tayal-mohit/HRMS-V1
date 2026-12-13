@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { Pool } from "pg";
 import { eq } from "drizzle-orm";
 import {
@@ -324,6 +327,11 @@ export async function seedDevEnvironments(
 }
 
 if (process.argv[1] && process.argv[1].endsWith("seed-dev.ts")) {
+  const seedDir = path.dirname(fileURLToPath(import.meta.url));
+  const rootEnvPath = path.resolve(seedDir, "../../../../.env");
+  if (fs.existsSync(rootEnvPath) && typeof process.loadEnvFile === "function") {
+    process.loadEnvFile(rootEnvPath);
+  }
   const url =
     process.env.DATABASE_MIGRATION_URL ??
     "postgresql://hrms_admin:hrms_admin_dev_password@localhost:5432/hrms";

@@ -29,6 +29,10 @@ export async function runMigrations(connectionString: string): Promise<void> {
 }
 
 if (process.argv[1] && process.argv[1].endsWith("migrate.ts")) {
+  const rootEnvPath = path.resolve(__dirname, "../../../.env");
+  if (fs.existsSync(rootEnvPath) && typeof process.loadEnvFile === "function") {
+    process.loadEnvFile(rootEnvPath);
+  }
   const url =
     process.env.DATABASE_MIGRATION_URL ??
     "postgresql://hrms_admin:hrms_admin_dev_password@localhost:5432/hrms";

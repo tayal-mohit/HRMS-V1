@@ -1,5 +1,14 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { generateEd25519KeyPairPem } from "@hrms/security";
+
+const envDir = path.dirname(fileURLToPath(import.meta.url));
+const rootEnvPath = path.resolve(envDir, "../../../../.env");
+if (fs.existsSync(rootEnvPath) && typeof process.loadEnvFile === "function") {
+  process.loadEnvFile(rootEnvPath);
+}
 
 const EnvSchema = z.object({
   NODE_ENV: z
