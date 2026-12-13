@@ -27,6 +27,7 @@ import {
 } from "@hrms/db";
 import {
   PERMISSION_CATALOG,
+  assertAccessAllowed,
   assertCanManageRole,
   generateOpaqueToken,
   hashPassword,
@@ -171,6 +172,24 @@ export class CoreService {
     assertCanManageRole(actor, dto.rankLevel, dto.permissionCodes);
 
     return this.db.withActor(actor, async (tx) => {
+      const existing = await tx
+        .select({ id: roles.id })
+        .from(roles)
+        .where(
+          and(
+            eq(roles.organizationId, actor.organizationId),
+            eq(roles.code, dto.code)
+          )
+        )
+        .limit(1);
+      if (existing[0]) {
+        throw new AppHttpException(
+          APP_ERROR_CODE.CONFLICT,
+          `Role with code "${dto.code}" already exists in this organization.`,
+          HttpStatus.CONFLICT
+        );
+      }
+
       const inserted = await tx
         .insert(roles)
         .values({
@@ -373,8 +392,9 @@ export class CoreService {
         .filter(
           (u) =>
             u.id === actor.userId ||
-            actor.maxRank >= 7 ||
-            u.maxRank < actor.maxRank
+            (actor.maxRank >= 7
+              ? u.maxRank <= actor.maxRank
+              : u.maxRank < actor.maxRank)
         );
     });
   }
@@ -411,12 +431,26 @@ export class CoreService {
         assertCanManageRole(actor, r.rankLevel);
       }
 
+      const emailLower = dto.email.toLowerCase();
+      const dupUser = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.email, emailLower))
+        .limit(1);
+      if (dupUser[0]) {
+        throw new AppHttpException(
+          APP_ERROR_CODE.CONFLICT,
+          "A user account with this email already exists.",
+          HttpStatus.CONFLICT
+        );
+      }
+
       const passwordHash = await hashPassword(dto.temporaryPassword);
       const inserted = await tx
         .insert(users)
         .values({
           organizationId: actor.organizationId,
-          email: dto.email.toLowerCase(),
+          email: emailLower,
           fullName: dto.fullName,
           mobileNumber: dto.mobileNumber ?? null,
           passwordHash,
@@ -470,6 +504,25 @@ export class CoreService {
     ip?: string
   ) {
     await this.db.withActor(actor, async (tx) => {
+      // Prevent modifying or downgrading peer/higher-rank users (and self-modification)
+      const currentTargetRoles = await tx
+        .select({ rankLevel: roles.rankLevel })
+        .from(userRoles)
+        .innerJoin(roles, eq(userRoles.roleId, roles.id))
+        .where(eq(userRoles.userId, userId));
+      const currentTargetMaxRank = currentTargetRoles.reduce(
+        (m, r) => Math.max(m, r.rankLevel),
+        0
+      );
+      assertAccessAllowed(
+        actor,
+        {
+          organizationId: actor.organizationId,
+          sensitivityRank: currentTargetMaxRank,
+        },
+        { allowSelf: false }
+      );
+
       const targetRoles = await tx
         .select()
         .from(roles)

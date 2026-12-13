@@ -28,12 +28,24 @@ async function bootstrapWorker(): Promise<void> {
 
   const pool = createPgPool(dbUrl, 10);
   const publisher = new Redis(redisUrl, { maxRetriesPerRequest: null });
+  const parsedRedis = new URL(redisUrl);
+  const bullConn = {
+    host: parsedRedis.hostname,
+    port: Number(parsedRedis.port || 6379),
+    db:
+      parsedRedis.pathname.length > 1
+        ? Number(parsedRedis.pathname.slice(1))
+        : 0,
+    ...(parsedRedis.password
+      ? { password: decodeURIComponent(parsedRedis.password) }
+      : {}),
+  };
 
   const coreWorker = new Worker<CoreJobPayload>(
     "core-jobs",
     async (job) => processCoreJob(job, pool, publisher),
     {
-      connection: { url: redisUrl },
+      connection: bullConn,
       concurrency: 4,
     }
   );
@@ -47,6 +59,10 @@ async function bootstrapWorker(): Promise<void> {
       { jobId: job?.id, name: job?.name, err: err.message },
       "Background job failed"
     );
+  });
+
+  coreWorker.on("error", (err) => {
+    logger.error({ err: err.message }, "BullMQ worker connection error");
   });
 
   const shutdown = async () => {

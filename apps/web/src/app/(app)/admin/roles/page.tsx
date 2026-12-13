@@ -71,7 +71,12 @@ export default function RolesAdminPage() {
             above their own tier.
           </p>
         </div>
-        <Button onClick={() => setOpen(true)}>
+        <Button
+          onClick={() => {
+            setErrMsg(null);
+            setOpen(true);
+          }}
+        >
           <Plus className="h-4 w-4" />
           New Role
         </Button>

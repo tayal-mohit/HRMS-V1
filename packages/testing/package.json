@@ -6,10 +6,13 @@
   "scripts": {
     "build": "tsc -p tsconfig.json --noEmit",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint src",
+    "lint": "eslint src e2e",
     "test": "vitest run src/security-policy-matrix.spec.ts",
     "test:security": "vitest run src/rls-security-matrix.integration.spec.ts",
-    "clean": "rm -rf dist coverage"
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "SLOW_MO=350 playwright test --headed",
+    "test:e2e:ui": "playwright test --ui",
+    "clean": "rm -rf dist coverage playwright-report test-results"
   },
   "dependencies": {
     "@hrms/contracts": "workspace:*",
@@ -19,6 +22,7 @@
     "pg": "^8.15.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.52.0",
     "@types/node": "^22.15.3",
     "@types/pg": "^8.11.14",
     "typescript": "^5.8.3",

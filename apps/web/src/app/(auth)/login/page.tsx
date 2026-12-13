@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { Lock, ShieldCheck } from "lucide-react";
 import { Button, Card } from "@hrms/ui";
 import { ApiRequestError, apiFetch } from "@/lib/api-client";
@@ -17,6 +18,7 @@ const DEV_PERSONAS = [
 
 export default function LoginPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [email, setEmail] = React.useState("cxo@acme.local");
   const [password, setPassword] = React.useState("Admin@12345!");
   const [totpCode, setTotpCode] = React.useState("");
@@ -37,6 +39,7 @@ export default function LoginPage() {
           ...(totpCode ? { totpCode } : {}),
         }),
       });
+      queryClient.clear();
       router.replace("/dashboard");
     } catch (err) {
       if (err instanceof ApiRequestError) {

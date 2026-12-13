@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Building2,
   Clock,
@@ -68,6 +68,7 @@ const UPCOMING_MODULES = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [dark, setDark] = React.useState(false);
   const [idleWarningSec, setIdleWarningSec] = React.useState<number | null>(
     null
@@ -104,8 +105,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     await apiFetch("/api/v1/auth/logout", { method: "POST" }).catch(
       () => undefined
     );
+    queryClient.clear();
     router.replace("/login");
-  }, [router]);
+  }, [queryClient, router]);
 
   // Shared-terminal configurable idle timeout (default 15 mins + 60s countdown modal)
   React.useEffect(() => {

@@ -168,6 +168,41 @@ export default function DashboardPage() {
 
       {/* Live RLS Isolation Proof Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {canReadEmployees ? (
+          <Card className="p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold">
+                Visible Employees (RLS Proof)
+              </h3>
+              <StatusPill label="Rank &amp; Scope Filtered" tone="info" />
+            </div>
+            <div className="divide-y divide-[var(--border-subtle)] text-sm">
+              {(empQuery.data?.employees ?? []).length === 0 ? (
+                <p className="py-4 text-xs text-[var(--text-secondary)]">
+                  No employees visible for your scope.
+                </p>
+              ) : (
+                (empQuery.data?.employees ?? []).map((emp) => (
+                  <div
+                    key={emp.id}
+                    className="py-2.5 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-medium">
+                        {emp.fullName}
+                      </p>
+                      <p className="text-[11px] text-[var(--text-secondary)] tabular-nums">
+                        {emp.employeeCode}
+                      </p>
+                    </div>
+                    <StatusPill label={`L${emp.sensitivityRank}`} tone="neutral" />
+                  </div>
+                ))
+              )}
+            </div>
+          </Card>
+        ) : null}
+
         <Card className="p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold">

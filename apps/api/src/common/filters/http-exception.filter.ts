@@ -59,6 +59,10 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
       return;
     }
 
+    if (process.env.NODE_ENV !== "production") {
+      console.error("[GlobalHttpExceptionFilter] Unhandled error:", exception);
+    }
+
     const body: ApiErrorResponse = {
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
       code: APP_ERROR_CODE.INTERNAL_ERROR,

@@ -15,10 +15,19 @@ export class RedisService implements OnModuleDestroy {
 
   constructor() {
     const env = loadApiEnv();
+    const parsed = new URL(env.REDIS_URL);
+    const bullConn = {
+      host: parsed.hostname,
+      port: Number(parsed.port || 6379),
+      db: parsed.pathname.length > 1 ? Number(parsed.pathname.slice(1)) : 0,
+      ...(parsed.password
+        ? { password: decodeURIComponent(parsed.password) }
+        : {}),
+    };
     this.client = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
     this.subscriber = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
     this.jobsQueue = new Queue("core-jobs", {
-      connection: { url: env.REDIS_URL },
+      connection: bullConn,
     });
   }
 

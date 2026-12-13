@@ -24,14 +24,20 @@ export class AuditService {
    */
   async log(tx: HrmsDb, input: AuditEventInput): Promise<string> {
     const latest = await tx
-      .select({ rowHash: securityAuditLogs.rowHash })
+      .select({
+        rowHash: securityAuditLogs.rowHash,
+        occurredAt: securityAuditLogs.occurredAt,
+      })
       .from(securityAuditLogs)
       .where(eq(securityAuditLogs.organizationId, input.organizationId))
       .orderBy(desc(securityAuditLogs.occurredAt))
       .limit(1);
 
     const prevRowHash = latest[0]?.rowHash ?? AUDIT_GENESIS_HASH;
-    const occurredAt = new Date();
+    const prevTime = latest[0]?.occurredAt?.getTime() ?? 0;
+    const nowMs = Date.now();
+    // Strictly monotonic timestamp guarantees deterministic SHA-256 chain ordering
+    const occurredAt = new Date(nowMs <= prevTime ? prevTime + 1 : nowMs);
     const httpStatus = input.httpStatus ?? 200;
 
     const rowHash = computeAuditRowHash({

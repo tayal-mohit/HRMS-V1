@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Card, StatusPill } from "@hrms/ui";
-import { apiFetch } from "@/lib/api-client";
+import { ApiRequestError, apiFetch } from "@/lib/api-client";
 
 interface OrgSettings {
   id: string;
@@ -43,6 +43,7 @@ export default function TenantSettingsPage() {
   const [primaryHex, setPrimaryHex] = React.useState("#2563EB");
   const [locationLabel, setLocationLabel] = React.useState("Location");
   const [saved, setSaved] = React.useState(false);
+  const [errMsg, setErrMsg] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     if (orgQuery.data) {
@@ -73,8 +74,14 @@ export default function TenantSettingsPage() {
       }),
     onSuccess: () => {
       setSaved(true);
+      setErrMsg(null);
       void qc.invalidateQueries({ queryKey: ["core", "organization"] });
       void qc.invalidateQueries({ queryKey: ["auth", "me"] });
+    },
+    onError: (err) => {
+      setErrMsg(
+        err instanceof ApiRequestError ? err.message : "Failed to save settings"
+      );
     },
   });
 
@@ -146,6 +153,12 @@ export default function TenantSettingsPage() {
               />
             </div>
           </div>
+
+          {errMsg ? (
+            <p role="alert" className="text-xs text-rose-600">
+              {errMsg}
+            </p>
+          ) : null}
 
           <div className="flex justify-end pt-2">
             <Button type="submit" disabled={updateMutation.isPending}>

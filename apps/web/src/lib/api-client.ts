@@ -7,10 +7,11 @@ const API_BASE =
 
 function readCookie(name: string): string {
   if (typeof document === "undefined") return "";
+  const prefix = `${name}=`;
   const match = document.cookie
     .split("; ")
-    .find((row) => row.startsWith(`${name}=`));
-  return match ? decodeURIComponent(match.split("=")[1] ?? "") : "";
+    .find((row) => row.startsWith(prefix));
+  return match ? decodeURIComponent(match.slice(prefix.length)) : "";
 }
 
 export class ApiRequestError extends Error {
