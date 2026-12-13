@@ -44,14 +44,16 @@ export default function TenantSettingsPage() {
   const [locationLabel, setLocationLabel] = React.useState("Location");
   const [saved, setSaved] = React.useState(false);
   const [errMsg, setErrMsg] = React.useState<string | null>(null);
+  const [hydrated, setHydrated] = React.useState(false);
 
   React.useEffect(() => {
-    if (orgQuery.data) {
+    if (orgQuery.data && !hydrated) {
       setName(orgQuery.data.name);
       setPrimaryHex(orgQuery.data.brandTheme.primaryHex);
       setLocationLabel(orgQuery.data.hierarchyLabels.location);
+      setHydrated(true);
     }
-  }, [orgQuery.data]);
+  }, [orgQuery.data, hydrated]);
 
   const updateMutation = useMutation({
     mutationFn: () =>
@@ -73,6 +75,7 @@ export default function TenantSettingsPage() {
         }),
       }),
     onSuccess: () => {
+      document.documentElement.style.setProperty("--brand-primary", primaryHex);
       setSaved(true);
       setErrMsg(null);
       void qc.invalidateQueries({ queryKey: ["core", "organization"] });
@@ -84,6 +87,14 @@ export default function TenantSettingsPage() {
       );
     },
   });
+
+  if (!hydrated) {
+    return (
+      <div className="max-w-2xl rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-sm text-[var(--text-secondary)]">
+        Loading organization settings...
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-2xl space-y-5">
