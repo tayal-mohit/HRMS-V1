@@ -25,7 +25,7 @@ export default function AuditAdminPage() {
   const logsQuery = useQuery({
     queryKey: ["core", "audit-logs"],
     queryFn: () =>
-      apiFetch<{ logs: AuditRow[] }>("/api/v1/core/audit-logs?limit=50"),
+      apiFetch<{ logs: AuditRow[] }>("/api/v1/core/audit-logs?limit=200"),
   });
 
   const verifyMutation = useMutation({
@@ -75,6 +75,7 @@ export default function AuditAdminPage() {
       <AdaptiveDataView
         rows={logsQuery.data?.logs ?? []}
         rowKey={(l) => l.id}
+        initialPageSize={25}
         columns={[
           {
             key: "time",

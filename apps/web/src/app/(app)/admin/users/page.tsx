@@ -34,6 +34,7 @@ export default function UsersAdminPage() {
       <AdaptiveDataView
         rows={usersQuery.data?.users ?? []}
         rowKey={(u) => u.id}
+        initialPageSize={25}
         defaultSort={{ key: "rank", direction: "desc" }}
         columns={[
           {
