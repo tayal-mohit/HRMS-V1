@@ -11,9 +11,22 @@ import { AuthService } from "./modules/auth/auth.service.js";
 import { CoreController } from "./modules/core/core.controller.js";
 import { CoreService } from "./modules/core/core.service.js";
 import { HealthController } from "./modules/health/health.controller.js";
+import { EmployeesController } from "./modules/hremployee/employees.controller.js";
+import { EmployeesService } from "./modules/hremployee/employees.service.js";
+import { LifecycleController } from "./modules/hremployee/lifecycle.controller.js";
+import { LifecycleService } from "./modules/hremployee/lifecycle.service.js";
+import { MastersController } from "./modules/masters/masters.controller.js";
+import { MastersService } from "./modules/masters/masters.service.js";
 
 @Module({
-  controllers: [HealthController, AuthController, CoreController],
+  controllers: [
+    HealthController,
+    AuthController,
+    CoreController,
+    MastersController,
+    EmployeesController,
+    LifecycleController,
+  ],
   providers: [
     DbService,
     RedisService,
@@ -21,6 +34,9 @@ import { HealthController } from "./modules/health/health.controller.js";
     StorageService,
     AuthService,
     CoreService,
+    MastersService,
+    EmployeesService,
+    LifecycleService,
     { provide: APP_GUARD, useClass: ZeroTrustGuard },
     { provide: APP_FILTER, useClass: GlobalHttpExceptionFilter },
   ],

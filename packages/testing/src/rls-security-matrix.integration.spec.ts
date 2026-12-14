@@ -4,9 +4,18 @@ import { desc, eq } from "drizzle-orm";
 import {
   DEV_LOC_1,
   DEV_LOC_2,
+  contractors,
   createPgPool,
+  departments,
+  designations,
+  employeeConfirmations,
+  employeeFamilyNominees,
   employeePiiVault,
   employees,
+  letterIssuances,
+  letterTemplates,
+  locations,
+  noticePeriodMasters,
   organizations,
   payrollRunItems,
   roles,
@@ -559,5 +568,115 @@ describe("PostgreSQL FORCE RLS 9-Role × 5-Scope Penetration Matrix (hrms_app NO
           .where(eq(organizations.id, orgAId))
     );
     expect(orgCount).toHaveLength(1);
+  });
+
+  it("RBAC-11: Phase 1 M0 Masters Cross-Tenant FORCE RLS — Org B sees 0 rows belonging to Org A", async () => {
+    const orgBMasters = await withSecurityContext(
+      appPool,
+      ctxFor("admin@globex.local", {
+        scopeType: "ORG",
+        actorRank: ROLE_RANK.ORG_ADMIN,
+        canViewConfidentialComp: true,
+      }),
+      async (tx) => {
+        const [locs, depts, desigs, tpls, nps, ctrs] = await Promise.all([
+          tx.select({ orgId: locations.organizationId }).from(locations),
+          tx.select({ orgId: departments.organizationId }).from(departments),
+          tx.select({ orgId: designations.organizationId }).from(designations),
+          tx.select({ orgId: letterTemplates.organizationId }).from(letterTemplates),
+          tx.select({ orgId: noticePeriodMasters.organizationId }).from(noticePeriodMasters),
+          tx.select({ orgId: contractors.organizationId }).from(contractors),
+        ]);
+        return { locs, depts, desigs, tpls, nps, ctrs };
+      }
+    );
+
+    expect(orgBMasters.locs.length).toBeGreaterThan(0);
+    expect(orgBMasters.depts.length).toBeGreaterThan(0);
+    expect(orgBMasters.tpls.length).toBeGreaterThan(0);
+
+    for (const group of Object.values(orgBMasters)) {
+      for (const row of group) {
+        expect(row.orgId).toBe(orgBId);
+        expect(row.orgId).not.toBe(orgAId);
+      }
+    }
+  });
+
+  it("RBAC-12: Phase 1 M1 Employee-Linked Tables Rank Ceiling — L5 HR sees L1 sub-records, 0 rows for L7 CXO/L6 Payroll", async () => {
+    const cxo = mustPersona("cxo@acme.local");
+    const payroll = mustPersona("payroll@acme.local");
+    const emp1 = mustPersona("employee@acme.local");
+
+    const hrView = await withSecurityContext(
+      appPool,
+      ctxFor("hr@acme.local", { scopeType: "ORG" }),
+      async (tx, client) => {
+        const [fam, confs, ltrs] = await Promise.all([
+          tx
+            .select({ employeeId: employeeFamilyNominees.employeeId })
+            .from(employeeFamilyNominees),
+          tx
+            .select({ employeeId: employeeConfirmations.employeeId })
+            .from(employeeConfirmations),
+          tx
+            .select({ employeeId: letterIssuances.employeeId })
+            .from(letterIssuances),
+        ]);
+
+        // Attempt illegal cross-rank UPDATE on any CXO letter/family -> must touch 0 rows!
+        const illegalUpdate = await client.query(
+          "UPDATE employee_family_nominees SET full_name = 'TAMPERED' WHERE employee_id = $1",
+          [cxo.employeeId]
+        );
+
+        return {
+          famIds: new Set(fam.map((r) => r.employeeId)),
+          confIds: new Set(confs.map((r) => r.employeeId)),
+          ltrIds: new Set(ltrs.map((r) => r.employeeId)),
+          illegalUpdateCount: illegalUpdate.rowCount ?? 0,
+        };
+      }
+    );
+
+    // HR sees L1 employee's seeded family, confirmation, and appointment letter
+    expect(hrView.famIds.has(emp1.employeeId)).toBe(true);
+    expect(hrView.confIds.has(emp1.employeeId)).toBe(true);
+    expect(hrView.ltrIds.has(emp1.employeeId)).toBe(true);
+
+    // Higher ranks strictly shielded at PostgreSQL RLS layer
+    expect(hrView.famIds.has(cxo.employeeId)).toBe(false);
+    expect(hrView.famIds.has(payroll.employeeId)).toBe(false);
+    expect(hrView.ltrIds.has(cxo.employeeId)).toBe(false);
+    expect(hrView.illegalUpdateCount).toBe(0);
+  });
+
+  it("RBAC-13: Phase 1 M1 Self-Only Isolation — L1 Employee sees ONLY own confirmation, family, and issued letters", async () => {
+    const emp1 = mustPersona("employee@acme.local");
+
+    const empView = await withSecurityContext(
+      appPool,
+      ctxFor("employee@acme.local", { scopeType: "SELF" }),
+      async (tx) => {
+        const [fam, confs, ltrs] = await Promise.all([
+          tx
+            .select({ employeeId: employeeFamilyNominees.employeeId })
+            .from(employeeFamilyNominees),
+          tx
+            .select({ employeeId: employeeConfirmations.employeeId })
+            .from(employeeConfirmations),
+          tx
+            .select({ employeeId: letterIssuances.employeeId })
+            .from(letterIssuances),
+        ]);
+        return { fam, confs, ltrs };
+      }
+    );
+
+    expect(empView.confs.length).toBeGreaterThan(0);
+    expect(empView.ltrs.length).toBeGreaterThan(0);
+    for (const row of [...empView.fam, ...empView.confs, ...empView.ltrs]) {
+      expect(row.employeeId).toBe(emp1.employeeId);
+    }
   });
 });

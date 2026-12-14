@@ -8,6 +8,7 @@ import {
   integer,
   bigint,
   numeric,
+  date,
   timestamp,
   jsonb,
   customType,
@@ -284,6 +285,15 @@ export const userGeoScopes = pgTable(
  * Included in Phase 0 so PostgreSQL FORCE RLS + ltree + 9-Role security isolation
  * is verified live on Commit #1.
  */
+export interface PostalAddress {
+  line1?: string;
+  line2?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  postalCode?: string;
+}
+
 export const employees = pgTable(
   "employees",
   {
@@ -293,15 +303,98 @@ export const employees = pgTable(
       .references(() => organizations.id),
     userId: uuid("user_id").references(() => users.id),
     employeeCode: varchar("employee_code", { length: 40 }).notNull(),
+    title: varchar("title", { length: 16 }),
+    firstName: varchar("first_name", { length: 100 }),
+    middleName: varchar("middle_name", { length: 100 }),
+    lastName: varchar("last_name", { length: 100 }),
     fullName: varchar("full_name", { length: 200 }).notNull(),
+    gender: varchar("gender", { length: 24 }),
+    dob: date("dob"),
+    maritalStatus: varchar("marital_status", { length: 24 }),
+    bloodGroup: varchar("blood_group", { length: 12 }),
+    nationality: varchar("nationality", { length: 64 }).default("Indian"),
     workEmail: varchar("work_email", { length: 255 }),
+    personalEmail: varchar("personal_email", { length: 255 }),
+    mobileNumber: varchar("mobile_number", { length: 20 }),
+    emergencyContactName: varchar("emergency_contact_name", { length: 120 }),
+    emergencyContactRelation: varchar("emergency_contact_relation", { length: 64 }),
+    emergencyContactNumber: varchar("emergency_contact_number", { length: 24 }),
+    currentAddress: jsonb("current_address")
+      .$type<PostalAddress>()
+      .notNull()
+      .default({}),
+    permanentAddress: jsonb("permanent_address")
+      .$type<PostalAddress>()
+      .notNull()
+      .default({}),
     employeeStatus: varchar("employee_status", { length: 24 })
       .notNull()
       .default("active"),
     locationId: uuid("location_id"),
+    permanentLocationId: uuid("permanent_location_id"),
+    locationType: varchar("location_type", { length: 24 }).default("branch"),
+    regionId: uuid("region_id"),
+    areaId: uuid("area_id"),
+    clusterId: uuid("cluster_id"),
     departmentId: uuid("department_id"),
+    subDepartmentId: uuid("sub_department_id"),
+    designationId: uuid("designation_id"),
+    designationEffectiveDate: date("designation_effective_date"),
+    gradeId: uuid("grade_id"),
+    bandId: uuid("band_id"),
     reportingManagerId: uuid("reporting_manager_id"),
     orgPath: ltree("org_path").notNull().default("root"),
+    employmentType: varchar("employment_type", { length: 24 })
+      .notNull()
+      .default("full_time"),
+    workforceType: varchar("workforce_type", { length: 16 })
+      .notNull()
+      .default("onroll"),
+    contractorId: uuid("contractor_id"),
+    joiningDate: date("joining_date").notNull().defaultNow(),
+    plannedProbationEndDate: date("planned_probation_end_date"),
+    probationEndDate: date("probation_end_date"),
+    dateOfConfirmation: date("date_of_confirmation"),
+    plannedInternshipEndDate: date("planned_internship_end_date"),
+    internshipEndDate: date("internship_end_date"),
+    promotionDate: date("promotion_date"),
+    noticePeriodDays: smallint("notice_period_days").notNull().default(30),
+    currentCardNo: varchar("current_card_no", { length: 64 }),
+    geotaggingMode: varchar("geotagging_mode", { length: 28 })
+      .notNull()
+      .default("geofence_only"),
+    pfOpted: boolean("pf_opted").notNull().default(true),
+    isEsiEligible: boolean("is_esi_eligible").notNull().default(false),
+    isBonusApplicable: boolean("is_bonus_applicable").notNull().default(true),
+    paymentMode: varchar("payment_mode", { length: 24 })
+      .notNull()
+      .default("bank_transfer"),
+    accountType: varchar("account_type", { length: 20 })
+      .notNull()
+      .default("salary"),
+    offrollApprovalStatus: varchar("offroll_approval_status", { length: 24 })
+      .notNull()
+      .default("not_applicable"),
+    offrollRejectionReason: text("offroll_rejection_reason"),
+    appliedForResignation: boolean("applied_for_resignation")
+      .notNull()
+      .default(false),
+    resignDate: date("resign_date"),
+    lastWorkingDay: date("last_working_day"),
+    relievingDate: date("relieving_date"),
+    exitStatusId: uuid("exit_status_id"),
+    resignationReasonId: uuid("resignation_reason_id"),
+    desirableExitStatus: varchar("desirable_exit_status", { length: 20 }),
+    isVoluntaryExit: boolean("is_voluntary_exit"),
+    isRehireable: boolean("is_rehireable").notNull().default(true),
+    isAlumni: boolean("is_alumni").notNull().default(false),
+    abscondedDate: date("absconded_date"),
+    fnfStatus: varchar("fnf_status", { length: 20 }).notNull().default("none"),
+    isLeadership: boolean("is_leadership").notNull().default(false),
+    metaValues: jsonb("meta_values")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
     sensitivityRank: smallint("sensitivity_rank").notNull().default(1),
     isConfidentialComp: boolean("is_confidential_comp").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -324,12 +417,26 @@ export const employeePiiVault = pgTable("employee_pii_vault", {
   aadhaarEnc: bytea("aadhaar_enc"),
   aadhaarHash: varchar("aadhaar_hash", { length: 64 }),
   aadhaarLast4: varchar("aadhaar_last4", { length: 4 }),
+  nameOnAadhaar: varchar("name_on_aadhaar", { length: 200 }),
+  aadhaarVerified: boolean("aadhaar_verified").notNull().default(false),
   panEnc: bytea("pan_enc"),
   panHash: varchar("pan_hash", { length: 64 }),
   panMasked: varchar("pan_masked", { length: 16 }),
+  panVerified: boolean("pan_verified").notNull().default(false),
   bankAccountEnc: bytea("bank_account_enc"),
   bankAccountLast4: varchar("bank_account_last4", { length: 4 }),
+  bankName: varchar("bank_name", { length: 120 }),
+  bankBranch: varchar("bank_branch", { length: 120 }),
   bankIfsc: varchar("bank_ifsc", { length: 16 }),
+  nameAsPerBank: varchar("name_as_per_bank", { length: 200 }),
+  bankVerified: boolean("bank_verified").notNull().default(false),
+  uanNumber: varchar("uan_number", { length: 20 }),
+  pfNumber: varchar("pf_number", { length: 40 }),
+  esiNumber: varchar("esi_number", { length: 30 }),
+  pranNumber: varchar("pran_number", { length: 24 }),
+  passportEnc: bytea("passport_enc"),
+  drivingLicenseEnc: bytea("driving_license_enc"),
+  faceEmbeddingEnc: bytea("face_embedding_enc"),
   encryptionKeyVersion: varchar("encryption_key_version", { length: 32 })
     .notNull()
     .default("v1"),
