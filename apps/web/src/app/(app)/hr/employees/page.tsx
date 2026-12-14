@@ -300,9 +300,9 @@ export default function EmployeesDirectoryPage() {
   const stats = headcountQuery.data;
 
   return (
-    <div className="space-y-5">
+    <div className="flex-1 min-h-0 flex flex-col gap-4">
       {/* Header + Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">
             Employee Directory &amp; Onboarding (M1)
@@ -357,7 +357,7 @@ export default function EmployeesDirectoryPage() {
 
       {/* Headcount KPI Strip */}
       {stats ? (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="shrink-0 grid grid-cols-2 md:grid-cols-4 gap-3">
           <Card className="p-4">
             <p className="text-xs text-[var(--text-secondary)]">
               Scoped Headcount
@@ -390,7 +390,7 @@ export default function EmployeesDirectoryPage() {
       ) : null}
 
       {/* Filter Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="shrink-0 grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="relative">
           <Search className="h-4 w-4 text-[var(--text-secondary)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -436,7 +436,6 @@ export default function EmployeesDirectoryPage() {
         rows={rows}
         rowKey={(e) => e.id}
         emptyMessage="No employees match your filter criteria or security scope."
-        maxHeightClassName="h-[calc(100vh-385px)] min-h-[240px]"
         columns={[
           {
             key: "employee",

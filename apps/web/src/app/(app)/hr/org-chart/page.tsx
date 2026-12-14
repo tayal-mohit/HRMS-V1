@@ -54,8 +54,8 @@ export default function OrgChartPage() {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="flex-1 min-h-0 flex flex-col gap-4">
+      <div className="shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold flex items-center gap-2">
             <GitBranch className="h-5 w-5 text-[var(--brand-primary)]" />
@@ -96,7 +96,7 @@ export default function OrgChartPage() {
           No nodes visible in your reporting scope.
         </Card>
       ) : (
-        <div className="space-y-2.5">
+        <div className="flex-1 min-h-0 md:overflow-y-auto space-y-2.5 pr-1">
           {nodes.map((node) => {
             const relDepth = Math.max(0, node.depth - minDepth);
             const indentPx = Math.min(relDepth, 4) * 20;

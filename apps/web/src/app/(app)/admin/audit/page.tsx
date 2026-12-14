@@ -37,8 +37,8 @@ export default function AuditAdminPage() {
   });
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="flex-1 min-h-0 flex flex-col gap-4">
+      <div className="shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">
             Immutable Security Audit Trail
@@ -59,7 +59,7 @@ export default function AuditAdminPage() {
       </div>
 
       {chainResult ? (
-        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs flex items-center justify-between">
+        <div className="shrink-0 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs flex items-center justify-between">
           <span>
             Integrity check:{" "}
             <strong>{chainResult.valid ? "INTACT" : "TAMPERED"}</strong> across{" "}
@@ -75,7 +75,6 @@ export default function AuditAdminPage() {
       <AdaptiveDataView
         rows={logsQuery.data?.logs ?? []}
         rowKey={(l) => l.id}
-        maxHeightClassName="h-[calc(100vh-260px)] min-h-[260px]"
         columns={[
           {
             key: "time",

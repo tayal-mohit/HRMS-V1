@@ -316,17 +316,17 @@ export default function Employee360Page() {
   const emp = data.employee;
 
   return (
-    <div className="space-y-5">
+    <div className="flex-1 min-h-0 flex flex-col gap-4">
       <Link
         href="/hr/employees"
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+        className="shrink-0 self-start inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to Employee Directory
       </Link>
 
       {/* Header Card */}
-      <Card className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <Card className="shrink-0 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="h-12 w-12 rounded-xl bg-[var(--brand-primary)] text-white flex items-center justify-center font-bold text-base shrink-0">
             {emp.fullName
@@ -370,7 +370,7 @@ export default function Employee360Page() {
       </Card>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-[var(--border-subtle)]">
+      <div className="shrink-0 flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-[var(--border-subtle)]">
         {(
           [
             ["overview", "Overview"],
@@ -398,7 +398,8 @@ export default function Employee360Page() {
 
       {/* TAB: Overview */}
       {tab === "overview" ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="flex-1 min-h-0 md:overflow-y-auto pr-0.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Card className="p-5 space-y-2.5 text-sm">
             <h3 className="font-semibold">Employment Details</h3>
             <dl className="grid grid-cols-2 gap-y-2 text-xs">
@@ -452,12 +453,13 @@ export default function Employee360Page() {
               </dd>
             </dl>
           </Card>
+          </div>
         </div>
       ) : null}
 
       {/* TAB: Encrypted PII Vault */}
       {tab === "pii" ? (
-        <div className="space-y-4">
+        <div className="flex-1 min-h-0 md:overflow-y-auto space-y-4 pr-0.5">
           <Card className="p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
@@ -569,7 +571,8 @@ export default function Employee360Page() {
 
       {/* TAB: Family & Education */}
       {tab === "records" ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="flex-1 min-h-0 md:overflow-y-auto pr-0.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Card className="p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold">
@@ -655,13 +658,14 @@ export default function Employee360Page() {
               </div>
             )}
           </Card>
+          </div>
         </div>
       ) : null}
 
       {/* TAB: Biometric Cards */}
       {tab === "cards" ? (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
+        <div className="flex-1 min-h-0 flex flex-col gap-3">
+          <div className="shrink-0 flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold flex items-center gap-2">
               <CreditCard className="h-4 w-4" />
               Chronological Biometric Card History
@@ -685,18 +689,30 @@ export default function Employee360Page() {
             rowKey={(c) => c.id}
             emptyMessage="No biometric cards assigned yet."
             columns={[
-              { key: "card", header: "Card No", render: (c) => c.cardNo },
+              {
+                key: "card",
+                header: "Card No",
+                sortValue: (c) => c.cardNo,
+                render: (c) => c.cardNo,
+              },
               {
                 key: "from",
                 header: "Effective From",
+                sortValue: (c) => c.effectiveFrom,
                 render: (c) => c.effectiveFrom,
               },
               {
                 key: "to",
                 header: "Effective To",
+                sortValue: (c) => c.effectiveTo ?? "9999-12-31",
                 render: (c) => c.effectiveTo ?? "Active",
               },
-              { key: "reason", header: "Reason", render: (c) => c.reason ?? "—" },
+              {
+                key: "reason",
+                header: "Reason",
+                sortValue: (c) => c.reason ?? "",
+                render: (c) => c.reason ?? "—",
+              },
             ]}
             renderMobileCard={(c) => (
               <div className="space-y-1">
@@ -718,7 +734,7 @@ export default function Employee360Page() {
 
       {/* TAB: Lifecycle & Letters */}
       {tab === "lifecycle" ? (
-        <div className="space-y-4">
+        <div className="flex-1 min-h-0 md:overflow-y-auto space-y-4 pr-0.5">
           <Card className="p-5 space-y-3">
             <h3 className="text-sm font-semibold flex items-center gap-2">
               <FileText className="h-4 w-4" />

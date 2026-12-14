@@ -39,7 +39,7 @@ export interface AdaptiveDataViewProps<T> {
   disablePagination?: boolean;
   /** Optional initial column sort */
   defaultSort?: { key: string; direction: "asc" | "desc" };
-  /** Tailwind max-height classes for the internal scrollable desktop table area */
+  /** Optional Tailwind height classes overriding flex-1 desktop fill */
   maxHeightClassName?: string;
 }
 
@@ -86,7 +86,7 @@ export function AdaptiveDataView<T>({
   pageSizeOptions = [10, 25, 50, 100],
   disablePagination = false,
   defaultSort,
-  maxHeightClassName = "h-[calc(100vh-385px)] min-h-[240px]",
+  maxHeightClassName,
 }: AdaptiveDataViewProps<T>) {
   const [sortState, setSortState] = React.useState<{
     key: string;
@@ -137,7 +137,7 @@ export function AdaptiveDataView<T>({
 
   if (rows.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-12 text-center text-sm text-[var(--text-secondary)]">
+      <div className="md:flex-1 md:min-h-0 flex items-center justify-center rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-12 text-center text-sm text-[var(--text-secondary)]">
         {emptyMessage}
       </div>
     );
@@ -156,8 +156,13 @@ export function AdaptiveDataView<T>({
   return (
     <>
       {/* Desktop Sticky-Header Scrollable Table + Fixed Pagination Footer */}
-      <div className="hidden md:flex md:flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden shadow-xs">
-        <div className={cn("overflow-auto", maxHeightClassName)}>
+      <div className="hidden md:flex md:flex-col md:flex-1 md:min-h-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden shadow-xs">
+        <div
+          className={cn(
+            "overflow-auto",
+            maxHeightClassName ? maxHeightClassName : "flex-1 min-h-0"
+          )}
+        >
           <table className="w-full border-separate border-spacing-0 text-left text-sm">
             <thead className="sticky top-0 z-10 bg-[var(--bg-subtle)]">
               <tr className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">

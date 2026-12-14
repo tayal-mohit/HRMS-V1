@@ -77,9 +77,9 @@ export default function DashboardPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="flex-1 min-h-0 flex flex-col gap-5">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="text-xl font-semibold tracking-tight">
             Welcome back, {user?.fullName.split(" ")[0]}
@@ -102,6 +102,8 @@ export default function DashboardPage() {
         ) : null}
       </div>
 
+      {/* Scrollable Dashboard Content */}
+      <div className="flex-1 min-h-0 md:overflow-y-auto space-y-6 pr-0.5">
       {/* KPI Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-5">
@@ -276,6 +278,7 @@ export default function DashboardPage() {
             </div>
           </Card>
         ) : null}
+      </div>
       </div>
     </div>
   );

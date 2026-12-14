@@ -97,7 +97,8 @@ export default function TenantSettingsPage() {
   }
 
   return (
-    <div className="max-w-2xl space-y-5">
+    <div className="flex-1 min-h-0 md:overflow-y-auto pr-0.5">
+      <div className="max-w-2xl space-y-5">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-semibold">
@@ -178,6 +179,7 @@ export default function TenantSettingsPage() {
           </div>
         </form>
       </Card>
+      </div>
     </div>
   );
 }

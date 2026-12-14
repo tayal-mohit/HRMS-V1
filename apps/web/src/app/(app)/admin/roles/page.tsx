@@ -60,8 +60,8 @@ export default function RolesAdminPage() {
   });
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="flex-1 min-h-0 flex flex-col gap-4">
+      <div className="shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">
             9-Tier Role Rank Hierarchy (L0–L8)
@@ -86,7 +86,6 @@ export default function RolesAdminPage() {
         rows={rolesQuery.data?.roles ?? []}
         rowKey={(r) => r.id}
         initialPageSize={25}
-        maxHeightClassName="h-[calc(100vh-250px)] min-h-[260px]"
         columns={[
           {
             key: "rank",

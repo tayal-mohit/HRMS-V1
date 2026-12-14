@@ -23,8 +23,8 @@ export default function UsersAdminPage() {
   });
 
   return (
-    <div className="space-y-4">
-      <div>
+    <div className="flex-1 min-h-0 flex flex-col gap-4">
+      <div className="shrink-0">
         <h2 className="text-lg font-semibold">Users &amp; Geographic Scopes</h2>
         <p className="text-xs text-[var(--text-secondary)]">
           Scoped automatically to your tenant and role rank ceiling.
@@ -35,7 +35,6 @@ export default function UsersAdminPage() {
         rows={usersQuery.data?.users ?? []}
         rowKey={(u) => u.id}
         defaultSort={{ key: "rank", direction: "desc" }}
-        maxHeightClassName="h-[calc(100vh-250px)] min-h-[260px]"
         columns={[
           {
             key: "user",

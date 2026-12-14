@@ -325,8 +325,8 @@ export default function MastersHubPage() {
   const data = mastersQuery.data;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="flex-1 min-h-0 flex flex-col gap-4">
+      <div className="shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-[var(--text-primary)]">
             Organization Masters Hub (M0)
@@ -355,7 +355,7 @@ export default function MastersHubPage() {
       </div>
 
       {/* Scrollable Tab Bar */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-[var(--border-subtle)]">
+      <div className="shrink-0 flex items-center gap-1.5 overflow-x-auto pb-1.5 border-b border-[var(--border-subtle)]">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -381,8 +381,8 @@ export default function MastersHubPage() {
 
       {/* TAB 1: Locations & Geo */}
       {data && tab === "locations" ? (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="flex-1 min-h-0 flex flex-col gap-4">
+          <div className="shrink-0 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Card className="p-4 flex items-center justify-between">
               <div>
                 <p className="text-xs text-[var(--text-secondary)]">Regions</p>
@@ -430,7 +430,6 @@ export default function MastersHubPage() {
           <AdaptiveDataView
             rows={data.locations}
             rowKey={(l) => l.id}
-            maxHeightClassName="h-[calc(100vh-365px)] min-h-[240px]"
             columns={[
               {
                 key: "name",
@@ -497,8 +496,8 @@ export default function MastersHubPage() {
 
       {/* TAB 2: Departments */}
       {data && tab === "departments" ? (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
+        <div className="flex-1 min-h-0 flex flex-col gap-3">
+          <div className="shrink-0 flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold">
               Departments ({data.departments.length})
             </h3>
@@ -513,7 +512,6 @@ export default function MastersHubPage() {
           <AdaptiveDataView
             rows={data.departments}
             rowKey={(d) => d.id}
-            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "name",
@@ -574,8 +572,8 @@ export default function MastersHubPage() {
 
       {/* TAB 3: Bands, Grades & Designations */}
       {data && tab === "structure" ? (
-        <div className="space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="flex-1 min-h-0 flex flex-col gap-4">
+          <div className="shrink-0 grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card className="p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold">
@@ -633,7 +631,7 @@ export default function MastersHubPage() {
             </Card>
           </div>
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="shrink-0 flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold">
               Designations ({data.designations.length})
             </h3>
@@ -648,7 +646,6 @@ export default function MastersHubPage() {
           <AdaptiveDataView
             rows={data.designations}
             rowKey={(d) => d.id}
-            maxHeightClassName="h-[calc(100vh-420px)] min-h-[220px]"
             columns={[
               {
                 key: "name",
@@ -695,7 +692,7 @@ export default function MastersHubPage() {
 
       {/* TAB 4: HR Governance */}
       {data && tab === "governance" ? (
-        <div className="space-y-5">
+        <div className="flex-1 min-h-0 md:overflow-y-auto space-y-5 pr-0.5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card className="p-4 space-y-3">
               <div className="flex items-center justify-between">
@@ -806,8 +803,8 @@ export default function MastersHubPage() {
 
       {/* TAB 5: Letter Templates */}
       {data && tab === "templates" ? (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
+        <div className="flex-1 min-h-0 flex flex-col gap-3">
+          <div className="shrink-0 flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold">
               Dynamic Letter Templates ({data.letterTemplates.length})
             </h3>
@@ -822,7 +819,6 @@ export default function MastersHubPage() {
           <AdaptiveDataView
             rows={data.letterTemplates}
             rowKey={(t) => t.id}
-            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "name",
@@ -914,8 +910,8 @@ export default function MastersHubPage() {
 
       {/* TAB 6: Contractors */}
       {data && tab === "contractors" ? (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
+        <div className="flex-1 min-h-0 flex flex-col gap-3">
+          <div className="shrink-0 flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold">
               Off-Roll Staffing Contractors ({data.contractors.length})
             </h3>
@@ -929,7 +925,6 @@ export default function MastersHubPage() {
           <AdaptiveDataView
             rows={data.contractors}
             rowKey={(c) => c.id}
-            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "name",

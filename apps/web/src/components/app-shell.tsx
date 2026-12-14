@@ -409,8 +409,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 min-h-0 md:overflow-y-auto p-4 md:p-6">
-          <div className="max-w-7xl w-full mx-auto min-w-0">{children}</div>
+        <main className="flex-1 min-h-0 md:overflow-hidden p-4 md:p-6 flex flex-col">
+          <div className="max-w-7xl w-full mx-auto min-w-0 flex-1 min-h-0 flex flex-col">
+            {children}
+          </div>
         </main>
       </div>
 

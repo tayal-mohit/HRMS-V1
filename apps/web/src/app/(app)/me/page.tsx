@@ -202,9 +202,9 @@ export default function EmployeeSelfServicePage() {
   );
 
   return (
-    <div className="space-y-5">
+    <div className="flex-1 min-h-0 flex flex-col gap-5">
       {/* Header Banner */}
-      <Card className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <Card className="shrink-0 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <UserCircle className="h-10 w-10 text-[var(--brand-primary)] shrink-0" />
           <div className="min-w-0">
@@ -223,6 +223,8 @@ export default function EmployeeSelfServicePage() {
         </div>
       </Card>
 
+      {/* Scrollable Self-Service Sections */}
+      <div className="flex-1 min-h-0 md:overflow-y-auto space-y-5 pr-0.5">
       {/* Issued HR Letters (Digital Sign-Off) */}
       <Card className="p-4 sm:p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
@@ -426,6 +428,7 @@ export default function EmployeeSelfServicePage() {
             )}
           </Card>
         </div>
+      </div>
       </div>
 
       {/* Letter View & Digital Signature Sheet */}

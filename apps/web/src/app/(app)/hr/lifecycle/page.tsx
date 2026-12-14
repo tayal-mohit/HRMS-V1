@@ -406,8 +406,8 @@ export default function HrLifecyclePage() {
   };
 
   return (
-    <div className="space-y-5">
-      <div>
+    <div className="flex-1 min-h-0 flex flex-col gap-4">
+      <div className="shrink-0">
         <h2 className="text-lg font-semibold">
           HR Lifecycle, Separation &amp; Letters Console (M1)
         </h2>
@@ -418,7 +418,7 @@ export default function HrLifecyclePage() {
       </div>
 
       {/* Horizontal Scrollable Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-[var(--border-subtle)]">
+      <div className="shrink-0 flex items-center gap-1.5 overflow-x-auto pb-1.5 border-b border-[var(--border-subtle)]">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -443,21 +443,21 @@ export default function HrLifecyclePage() {
       {actionErr ? (
         <div
           role="alert"
-          className="rounded-lg bg-rose-500/10 border border-rose-500/30 px-4 py-2.5 text-xs text-rose-600"
+          className="shrink-0 rounded-lg bg-rose-500/10 border border-rose-500/30 px-4 py-2.5 text-xs text-rose-600"
         >
           {actionErr}
         </div>
       ) : null}
       {actionNotice ? (
-        <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-4 py-2.5 text-xs text-emerald-700 dark:text-emerald-300">
+        <div className="shrink-0 rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-4 py-2.5 text-xs text-emerald-700 dark:text-emerald-300">
           {actionNotice}
         </div>
       ) : null}
 
       {/* 1. TRANSFERS */}
       {tab === "transfers" ? (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
+        <div className="flex-1 min-h-0 flex flex-col gap-3">
+          <div className="shrink-0 flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold flex items-center gap-1.5">
               <ArrowLeftRight className="h-4 w-4" />
               Transfers &amp; Deputations
@@ -473,7 +473,6 @@ export default function HrLifecyclePage() {
             rows={transfersQ.data?.transfers ?? []}
             rowKey={(t) => t.id}
             emptyMessage="No transfers recorded yet."
-            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "emp",
@@ -596,8 +595,8 @@ export default function HrLifecyclePage() {
 
       {/* 2. CONFIRMATIONS */}
       {tab === "confirmations" ? (
-        <div className="space-y-4">
-          <h3 className="text-sm font-semibold flex items-center gap-1.5">
+        <div className="flex-1 min-h-0 flex flex-col gap-3">
+          <h3 className="shrink-0 text-sm font-semibold flex items-center gap-1.5">
             <Award className="h-4 w-4" />
             Probation &amp; Internship Confirmations
           </h3>
@@ -605,7 +604,6 @@ export default function HrLifecyclePage() {
             rows={confirmationsQ.data?.confirmations ?? []}
             rowKey={(c) => c.id}
             emptyMessage="No confirmations scheduled."
-            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "emp",
@@ -700,8 +698,8 @@ export default function HrLifecyclePage() {
 
       {/* 3. PROMOTIONS */}
       {tab === "promotions" ? (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
+        <div className="flex-1 min-h-0 flex flex-col gap-3">
+          <div className="shrink-0 flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold flex items-center gap-1.5">
               <TrendingUp className="h-4 w-4" />
               Promotion Requests
@@ -717,7 +715,6 @@ export default function HrLifecyclePage() {
             rows={promotionsQ.data?.promotions ?? []}
             rowKey={(p) => p.id}
             emptyMessage="No promotion requests yet."
-            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "emp",
@@ -812,8 +809,8 @@ export default function HrLifecyclePage() {
 
       {/* 4. PIPS */}
       {tab === "pips" ? (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
+        <div className="flex-1 min-h-0 flex flex-col gap-3">
+          <div className="shrink-0 flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold flex items-center gap-1.5">
               <AlertTriangle className="h-4 w-4" />
               Performance Improvement Plans (PIP)
@@ -829,7 +826,6 @@ export default function HrLifecyclePage() {
             rows={pipsQ.data?.pips ?? []}
             rowKey={(p) => p.id}
             emptyMessage="No active or historical PIP cases."
-            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "emp",
@@ -903,8 +899,8 @@ export default function HrLifecyclePage() {
 
       {/* 5. RESIGNATIONS */}
       {tab === "resignations" ? (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
+        <div className="flex-1 min-h-0 flex flex-col gap-3">
+          <div className="shrink-0 flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold flex items-center gap-1.5">
               <UserMinus className="h-4 w-4" />
               Resignation Queue (Manager Review → HR Approval → Auto-Clearance)
@@ -920,7 +916,6 @@ export default function HrLifecyclePage() {
             rows={resignationsQ.data?.resignations ?? []}
             rowKey={(r) => r.id}
             emptyMessage="No resignations in your scope."
-            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "emp",
@@ -1026,8 +1021,8 @@ export default function HrLifecyclePage() {
 
       {/* 6. CLEARANCES & FnF */}
       {tab === "clearances" ? (
-        <div className="space-y-4">
-          <h3 className="text-sm font-semibold flex items-center gap-1.5">
+        <div className="flex-1 min-h-0 flex flex-col gap-3">
+          <h3 className="shrink-0 text-sm font-semibold flex items-center gap-1.5">
             <ClipboardCheck className="h-4 w-4" />
             Multi-Department No-Dues Clearance &amp; Full &amp; Final Exit
           </h3>
@@ -1037,7 +1032,7 @@ export default function HrLifecyclePage() {
               automatically spawns departmental sign-off rows here.
             </Card>
           ) : (
-            <div className="space-y-4">
+            <div className="flex-1 min-h-0 md:overflow-y-auto space-y-4 pr-0.5">
               {(clearancesQ.data?.clearances ?? []).map((cl) => {
                 const allCleared =
                   cl.reviews.length > 0 &&
@@ -1138,8 +1133,8 @@ export default function HrLifecyclePage() {
 
       {/* 7. ABSCONDING */}
       {tab === "absconding" ? (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
+        <div className="flex-1 min-h-0 flex flex-col gap-3">
+          <div className="shrink-0 flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold flex items-center gap-1.5">
               <ShieldAlert className="h-4 w-4 text-amber-600" />
               Absconding Cases (Human HR Decision Mandatory)
@@ -1155,7 +1150,6 @@ export default function HrLifecyclePage() {
             rows={abscondingQ.data?.cases ?? []}
             rowKey={(a) => a.id}
             emptyMessage="No absconding cases logged."
-            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "emp",
@@ -1277,8 +1271,8 @@ export default function HrLifecyclePage() {
 
       {/* 8. HR LETTERS */}
       {tab === "letters" ? (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
+        <div className="flex-1 min-h-0 flex flex-col gap-3">
+          <div className="shrink-0 flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold flex items-center gap-1.5">
               <FileText className="h-4 w-4" />
               Issued HR Letters (English &amp; Devanagari Hindi)
@@ -1294,7 +1288,6 @@ export default function HrLifecyclePage() {
             rows={lettersQ.data?.letters ?? []}
             rowKey={(l) => l.id}
             emptyMessage="No HR letters issued yet."
-            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "ref",
