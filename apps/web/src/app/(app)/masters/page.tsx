@@ -430,10 +430,12 @@ export default function MastersHubPage() {
           <AdaptiveDataView
             rows={data.locations}
             rowKey={(l) => l.id}
+            maxHeightClassName="max-h-[calc(100vh-370px)] min-h-[220px]"
             columns={[
               {
                 key: "name",
                 header: "Location",
+                sortValue: (l) => l.name,
                 render: (l) => (
                   <div className="flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-[var(--text-secondary)] shrink-0" />
@@ -449,6 +451,7 @@ export default function MastersHubPage() {
               {
                 key: "type",
                 header: "Type",
+                sortValue: (l) => l.locationType,
                 render: (l) => (
                   <StatusPill label={l.locationType} tone="neutral" />
                 ),
@@ -456,6 +459,7 @@ export default function MastersHubPage() {
               {
                 key: "city",
                 header: "City",
+                sortValue: (l) => l.city ?? "",
                 render: (l) => l.city ?? "—",
               },
               {
@@ -513,6 +517,7 @@ export default function MastersHubPage() {
               {
                 key: "name",
                 header: "Department",
+                sortValue: (d) => d.name,
                 render: (d) => (
                   <div className="flex items-center gap-2">
                     <Building2 className="h-4 w-4 text-[var(--text-secondary)] shrink-0" />
@@ -528,6 +533,7 @@ export default function MastersHubPage() {
               {
                 key: "type",
                 header: "Unit Type",
+                sortValue: (d) => d.departmentType,
                 render: (d) => (
                   <StatusPill label={d.departmentType} tone="neutral" />
                 ),
@@ -535,11 +541,13 @@ export default function MastersHubPage() {
               {
                 key: "costCentre",
                 header: "Cost Centre",
+                sortValue: (d) => d.costCentreCode ?? "",
                 render: (d) => d.costCentreCode ?? "—",
               },
               {
                 key: "status",
                 header: "Status",
+                sortValue: (d) => d.isActive,
                 render: (d) => (
                   <StatusPill
                     label={d.isActive ? "Active" : "Inactive"}
@@ -639,10 +647,12 @@ export default function MastersHubPage() {
           <AdaptiveDataView
             rows={data.designations}
             rowKey={(d) => d.id}
+            maxHeightClassName="max-h-[calc(100vh-430px)] min-h-[200px]"
             columns={[
               {
                 key: "name",
                 header: "Designation",
+                sortValue: (d) => d.name,
                 render: (d) => (
                   <div>
                     <p className="font-medium">{d.name}</p>
@@ -655,6 +665,7 @@ export default function MastersHubPage() {
               {
                 key: "bgv",
                 header: "BGV Required",
+                sortValue: (d) => d.requiresBgv,
                 render: (d) => (
                   <StatusPill
                     label={d.requiresBgv ? "Mandatory" : "Standard"}
@@ -810,10 +821,12 @@ export default function MastersHubPage() {
           <AdaptiveDataView
             rows={data.letterTemplates}
             rowKey={(t) => t.id}
+            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
             columns={[
               {
                 key: "name",
                 header: "Template",
+                sortValue: (t) => t.name,
                 render: (t) => (
                   <div className="flex items-center gap-2">
                     <FileText className="h-4 w-4 text-[var(--text-secondary)] shrink-0" />
@@ -829,6 +842,7 @@ export default function MastersHubPage() {
               {
                 key: "type",
                 header: "Type",
+                sortValue: (t) => t.templateType,
                 render: (t) => (
                   <StatusPill label={t.templateType} tone="neutral" />
                 ),
@@ -836,6 +850,7 @@ export default function MastersHubPage() {
               {
                 key: "lang",
                 header: "Language",
+                sortValue: (t) => t.languageCode,
                 render: (t) => (
                   <StatusPill
                     label={t.languageCode === "hi" ? "Hindi (देवनागरी)" : "English"}
@@ -913,10 +928,12 @@ export default function MastersHubPage() {
           <AdaptiveDataView
             rows={data.contractors}
             rowKey={(c) => c.id}
+            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
             columns={[
               {
                 key: "name",
                 header: "Contractor",
+                sortValue: (c) => c.name,
                 render: (c) => (
                   <div>
                     <p className="font-medium">{c.name}</p>
@@ -929,6 +946,7 @@ export default function MastersHubPage() {
               {
                 key: "license",
                 header: "CLRA License",
+                sortValue: (c) => c.licenseNumber ?? "",
                 render: (c) => c.licenseNumber ?? "—",
               },
               {

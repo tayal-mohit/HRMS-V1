@@ -34,10 +34,13 @@ export default function UsersAdminPage() {
       <AdaptiveDataView
         rows={usersQuery.data?.users ?? []}
         rowKey={(u) => u.id}
+        defaultSort={{ key: "rank", direction: "desc" }}
+        maxHeightClassName="max-h-[calc(100vh-260px)] min-h-[260px]"
         columns={[
           {
             key: "user",
             header: "User",
+            sortValue: (u) => u.fullName,
             render: (u) => (
               <div>
                 <p className="font-medium">{u.fullName}</p>
@@ -50,16 +53,19 @@ export default function UsersAdminPage() {
           {
             key: "rank",
             header: "Rank",
+            sortValue: (u) => u.maxRank,
             render: (u) => <StatusPill label={`L${u.maxRank}`} tone="info" />,
           },
           {
             key: "scope",
             header: "Data Scope",
+            sortValue: (u) => u.scopes[0]?.scopeType ?? "SELF",
             render: (u) => u.scopes[0]?.scopeType ?? "SELF",
           },
           {
             key: "mfa",
             header: "MFA",
+            sortValue: (u) => u.mfaEnabled,
             render: (u) => (
               <StatusPill
                 label={u.mfaEnabled ? "Enabled" : "Not Set"}
@@ -70,6 +76,7 @@ export default function UsersAdminPage() {
           {
             key: "status",
             header: "Status",
+            sortValue: (u) => u.status,
             render: (u) => (
               <StatusPill
                 label={u.status}

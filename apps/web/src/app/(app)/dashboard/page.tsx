@@ -176,7 +176,7 @@ export default function DashboardPage() {
               </h3>
               <StatusPill label="Rank &amp; Scope Filtered" tone="info" />
             </div>
-            <div className="divide-y divide-[var(--border-subtle)] text-sm">
+            <div className="divide-y divide-[var(--border-subtle)] text-sm max-h-72 overflow-y-auto pr-1">
               {(empQuery.data?.employees ?? []).length === 0 ? (
                 <p className="py-4 text-xs text-[var(--text-secondary)]">
                   No employees visible for your scope.
@@ -210,7 +210,7 @@ export default function DashboardPage() {
             </h3>
             <StatusPill label="PostgreSQL FORCE RLS" tone="success" />
           </div>
-          <div className="divide-y divide-[var(--border-subtle)] text-sm">
+          <div className="divide-y divide-[var(--border-subtle)] text-sm max-h-72 overflow-y-auto pr-1">
             {(payQuery.data?.items ?? []).length === 0 ? (
               <p className="py-4 text-xs text-[var(--text-secondary)]">
                 No finalized/paid payslips visible for your current role &amp;
@@ -244,7 +244,7 @@ export default function DashboardPage() {
               <h3 className="text-sm font-semibold">BullMQ Async Job Queue</h3>
               <StatusPill label="Live Polling" tone="info" />
             </div>
-            <div className="divide-y divide-[var(--border-subtle)] text-sm">
+            <div className="divide-y divide-[var(--border-subtle)] text-sm max-h-72 overflow-y-auto pr-1">
               {(jobsQuery.data?.jobs ?? []).length === 0 ? (
                 <p className="py-4 text-xs text-[var(--text-secondary)]">
                   Click &ldquo;Run Demo Async Job&rdquo; above to test the

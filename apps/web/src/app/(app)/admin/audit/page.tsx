@@ -75,21 +75,30 @@ export default function AuditAdminPage() {
       <AdaptiveDataView
         rows={logsQuery.data?.logs ?? []}
         rowKey={(l) => l.id}
+        maxHeightClassName="max-h-[calc(100vh-270px)] min-h-[260px]"
         columns={[
           {
             key: "time",
             header: "Timestamp",
+            sortValue: (l) => new Date(l.occurredAt).getTime(),
             render: (l) => new Date(l.occurredAt).toLocaleString(),
           },
-          { key: "action", header: "Action", render: (l) => l.action },
+          {
+            key: "action",
+            header: "Action",
+            sortValue: (l) => l.action,
+            render: (l) => l.action,
+          },
           {
             key: "resource",
             header: "Resource",
+            sortValue: (l) => l.resourceType,
             render: (l) => l.resourceType,
           },
           {
             key: "status",
             header: "HTTP",
+            sortValue: (l) => l.httpStatus,
             render: (l) => (
               <StatusPill
                 label={String(l.httpStatus)}

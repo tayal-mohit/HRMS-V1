@@ -473,10 +473,12 @@ export default function HrLifecyclePage() {
             rows={transfersQ.data?.transfers ?? []}
             rowKey={(t) => t.id}
             emptyMessage="No transfers recorded yet."
+            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
             columns={[
               {
                 key: "emp",
                 header: "Employee",
+                sortValue: (t) => t.employeeName,
                 render: (t) => (
                   <div>
                     <p className="font-medium">{t.employeeName}</p>
@@ -489,16 +491,23 @@ export default function HrLifecyclePage() {
               {
                 key: "move",
                 header: "Movement",
+                sortValue: (t) => t.toLocationName ?? "",
                 render: (t) => (
                   <span className="text-xs">
                     {t.fromLocationName ?? "—"} → {t.toLocationName ?? "Same"}
                   </span>
                 ),
               },
-              { key: "date", header: "Effective", render: (t) => t.fromDate },
+              {
+                key: "date",
+                header: "Effective",
+                sortValue: (t) => t.fromDate,
+                render: (t) => t.fromDate,
+              },
               {
                 key: "status",
                 header: "Status",
+                sortValue: (t) => t.status,
                 render: (t) => (
                   <StatusPill
                     label={t.status}
@@ -596,10 +605,12 @@ export default function HrLifecyclePage() {
             rows={confirmationsQ.data?.confirmations ?? []}
             rowKey={(c) => c.id}
             emptyMessage="No confirmations scheduled."
+            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
             columns={[
               {
                 key: "emp",
                 header: "Employee",
+                sortValue: (c) => c.employeeName,
                 render: (c) => (
                   <div>
                     <p className="font-medium">{c.employeeName}</p>
@@ -609,10 +620,16 @@ export default function HrLifecyclePage() {
                   </div>
                 ),
               },
-              { key: "due", header: "Due Date", render: (c) => c.dueDate },
+              {
+                key: "due",
+                header: "Due Date",
+                sortValue: (c) => c.dueDate,
+                render: (c) => c.dueDate,
+              },
               {
                 key: "status",
                 header: "Status",
+                sortValue: (c) => c.approvalStatus,
                 render: (c) => (
                   <StatusPill
                     label={c.approvalStatus}
@@ -700,10 +717,12 @@ export default function HrLifecyclePage() {
             rows={promotionsQ.data?.promotions ?? []}
             rowKey={(p) => p.id}
             emptyMessage="No promotion requests yet."
+            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
             columns={[
               {
                 key: "emp",
                 header: "Employee",
+                sortValue: (p) => p.employeeName,
                 render: (p) => (
                   <div>
                     <p className="font-medium">{p.employeeName}</p>
@@ -716,17 +735,20 @@ export default function HrLifecyclePage() {
               {
                 key: "role",
                 header: "Role Progression",
+                sortValue: (p) => p.targetDesignationName ?? "",
                 render: (p) =>
                   `${p.currentDesignationName ?? "Current"} → ${p.targetDesignationName ?? "Target"}`,
               },
               {
                 key: "date",
                 header: "Effective",
+                sortValue: (p) => p.preferredEffectiveDate,
                 render: (p) => p.preferredEffectiveDate,
               },
               {
                 key: "status",
                 header: "Status",
+                sortValue: (p) => p.status,
                 render: (p) => (
                   <StatusPill
                     label={p.status}
@@ -807,15 +829,18 @@ export default function HrLifecyclePage() {
             rows={pipsQ.data?.pips ?? []}
             rowKey={(p) => p.id}
             emptyMessage="No active or historical PIP cases."
+            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
             columns={[
               {
                 key: "emp",
                 header: "Employee",
+                sortValue: (p) => p.employeeName,
                 render: (p) => `${p.employeeName} (${p.employeeCode})`,
               },
               {
                 key: "window",
                 header: "Window",
+                sortValue: (p) => p.startDate,
                 render: (p) => `${p.startDate} → ${p.endDate}`,
               },
               {
@@ -895,10 +920,12 @@ export default function HrLifecyclePage() {
             rows={resignationsQ.data?.resignations ?? []}
             rowKey={(r) => r.id}
             emptyMessage="No resignations in your scope."
+            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
             columns={[
               {
                 key: "emp",
                 header: "Employee",
+                sortValue: (r) => r.employeeName,
                 render: (r) => (
                   <div>
                     <p className="font-medium">{r.employeeName}</p>
@@ -911,6 +938,7 @@ export default function HrLifecyclePage() {
               {
                 key: "lwd",
                 header: "LWD / Notice",
+                sortValue: (r) => r.lastWorkingDay,
                 render: (r) => (
                   <span className="text-xs">
                     {r.lastWorkingDay} ({r.noticePeriodDays}d, shortfall:{" "}
@@ -921,6 +949,7 @@ export default function HrLifecyclePage() {
               {
                 key: "status",
                 header: "Stage",
+                sortValue: (r) => r.status,
                 render: (r) => (
                   <StatusPill
                     label={r.status}
@@ -1126,26 +1155,31 @@ export default function HrLifecyclePage() {
             rows={abscondingQ.data?.cases ?? []}
             rowKey={(a) => a.id}
             emptyMessage="No absconding cases logged."
+            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
             columns={[
               {
                 key: "emp",
                 header: "Employee",
+                sortValue: (a) => a.employeeName,
                 render: (a) => `${a.employeeName} (${a.employeeCode})`,
               },
               {
                 key: "days",
                 header: "Absent Since / Days",
+                sortValue: (a) => a.consecutiveAbsentDays,
                 render: (a) =>
                   `${a.absenceStartDate} (${a.consecutiveAbsentDays} days)`,
               },
               {
                 key: "stage",
                 header: "Stage",
+                sortValue: (a) => a.stage,
                 render: (a) => <StatusPill label={a.stage} tone="warning" />,
               },
               {
                 key: "hr",
                 header: "HR Decision",
+                sortValue: (a) => a.hrDecision,
                 render: (a) => (
                   <StatusPill
                     label={a.hrDecision}
@@ -1260,10 +1294,12 @@ export default function HrLifecyclePage() {
             rows={lettersQ.data?.letters ?? []}
             rowKey={(l) => l.id}
             emptyMessage="No HR letters issued yet."
+            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
             columns={[
               {
                 key: "ref",
                 header: "Letter",
+                sortValue: (l) => l.title,
                 render: (l) => (
                   <div>
                     <p className="font-medium">{l.title}</p>
@@ -1276,11 +1312,13 @@ export default function HrLifecyclePage() {
               {
                 key: "emp",
                 header: "Recipient",
+                sortValue: (l) => l.employeeName,
                 render: (l) => `${l.employeeName} (${l.employeeCode})`,
               },
               {
                 key: "status",
                 header: "Acknowledgement",
+                sortValue: (l) => l.status,
                 render: (l) => (
                   <StatusPill
                     label={

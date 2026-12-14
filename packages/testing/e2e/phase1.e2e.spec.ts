@@ -149,7 +149,26 @@ test.describe.serial("HRMS Phase 1 — Multi-Tenant Masters (M0) & Employee Life
     await dialog.getByRole("button", { name: "Onboard Employee" }).click();
 
     await expect(dialog).toBeHidden();
+
+    // Verify fixed sidebar Sign out stays inside viewport AND table sorting + pagination work cleanly
+    const signOutBox = await page
+      .getByRole("button", { name: "Sign out" })
+      .first()
+      .boundingBox();
+    expect(signOutBox).not.toBeNull();
+    expect(signOutBox!.y + signOutBox!.height).toBeLessThanOrEqual(900);
+
+    await expect(page.getByText(/Page 1 of/i)).toBeVisible();
+    await page.getByRole("button", { name: "Rank", exact: true }).click();
+    await expect(
+      page.locator('th[aria-sort="ascending"]', { hasText: "Rank" })
+    ).toBeVisible();
+
+    // Search for newly onboarded employee (tests search + auto-reset to page 1)
+    const searchInput = page.getByPlaceholder("Search name, code, email...");
+    await searchInput.fill(`Kiran Verma ${runStamp}`);
     await expect(page.getByText(`Kiran Verma ${runStamp}`).first()).toBeVisible();
+    await searchInput.fill("");
 
     // Resolve created employee ID & CXO ID for subsequent assertions
     const dirRes = await authedApi<{

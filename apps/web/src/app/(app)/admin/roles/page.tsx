@@ -85,15 +85,19 @@ export default function RolesAdminPage() {
       <AdaptiveDataView
         rows={rolesQuery.data?.roles ?? []}
         rowKey={(r) => r.id}
+        initialPageSize={25}
+        maxHeightClassName="max-h-[calc(100vh-260px)] min-h-[260px]"
         columns={[
           {
             key: "rank",
             header: "Rank",
+            sortValue: (r) => r.rankLevel,
             render: (r) => <StatusPill label={`L${r.rankLevel}`} tone="info" />,
           },
           {
             key: "name",
             header: "Role",
+            sortValue: (r) => r.name,
             render: (r) => (
               <div>
                 <p className="font-medium">{r.name}</p>
@@ -105,11 +109,13 @@ export default function RolesAdminPage() {
             key: "perms",
             header: "Permissions",
             align: "right",
+            sortValue: (r) => r.permissions.length,
             render: (r) => r.permissions.length,
           },
           {
             key: "exec",
             header: "Exec Comp",
+            sortValue: (r) => r.canViewConfidentialComp,
             render: (r) => (
               <StatusPill
                 label={r.canViewConfidentialComp ? "Allowed" : "Shielded"}
@@ -120,6 +126,7 @@ export default function RolesAdminPage() {
           {
             key: "type",
             header: "Type",
+            sortValue: (r) => (r.isSystem ? "System" : "Custom"),
             render: (r) => (
               <StatusPill
                 label={r.isSystem ? "System" : "Custom"}

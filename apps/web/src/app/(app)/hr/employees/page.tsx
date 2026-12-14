@@ -436,10 +436,12 @@ export default function EmployeesDirectoryPage() {
         rows={rows}
         rowKey={(e) => e.id}
         emptyMessage="No employees match your filter criteria or security scope."
+        maxHeightClassName="max-h-[calc(100vh-390px)] min-h-[220px]"
         columns={[
           {
             key: "employee",
             header: "Employee",
+            sortValue: (e) => e.fullName,
             render: (e) => (
               <Link
                 href={`/hr/employees/${e.id}`}
@@ -457,6 +459,7 @@ export default function EmployeesDirectoryPage() {
           {
             key: "org",
             header: "Role & Dept",
+            sortValue: (e) => `${e.designationName ?? ""} ${e.departmentName ?? ""}`,
             render: (e) => (
               <div>
                 <p className="font-medium text-xs">
@@ -471,16 +474,19 @@ export default function EmployeesDirectoryPage() {
           {
             key: "location",
             header: "Location",
+            sortValue: (e) => e.locationName ?? "",
             render: (e) => e.locationName ?? "—",
           },
           {
             key: "manager",
             header: "Manager",
+            sortValue: (e) => e.reportingManagerName ?? "",
             render: (e) => e.reportingManagerName ?? "—",
           },
           {
             key: "rank",
             header: "Rank",
+            sortValue: (e) => e.sensitivityRank,
             render: (e) => (
               <StatusPill label={`L${e.sensitivityRank}`} tone="info" />
             ),
@@ -488,6 +494,7 @@ export default function EmployeesDirectoryPage() {
           {
             key: "status",
             header: "Status",
+            sortValue: (e) => e.employeeStatus,
             render: (e) => (
               <StatusPill
                 label={e.employeeStatus}

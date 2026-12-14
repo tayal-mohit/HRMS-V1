@@ -233,10 +233,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const activeNav = visibleNav.find((n) => isNavActive(pathname, n.href));
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-[var(--bg-canvas)]">
-      {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] shrink-0">
-        <div className="h-14 flex items-center gap-2.5 px-5 border-b border-[var(--border-subtle)]">
+    <div className="min-h-screen md:h-screen md:overflow-hidden flex flex-col md:flex-row bg-[var(--bg-canvas)]">
+      {/* Desktop Sidebar — viewport-locked so nav scrolls independently & Sign out stays permanently visible */}
+      <aside className="hidden md:flex md:w-64 md:h-full md:flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] shrink-0">
+        <div className="h-14 shrink-0 flex items-center gap-2.5 px-5 border-b border-[var(--border-subtle)]">
           <div className="h-8 w-8 rounded-lg bg-[var(--brand-primary)] text-white flex items-center justify-center font-bold text-sm shrink-0">
             {user.organizationName.slice(0, 2).toUpperCase()}
           </div>
@@ -250,7 +250,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        <nav className="flex-1 overflow-y-auto p-3 space-y-4">
+        <nav className="flex-1 min-h-0 overflow-y-auto p-3 space-y-4">
           <div className="space-y-1">
             <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Workspace
@@ -354,7 +354,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </nav>
 
-        <div className="border-t border-[var(--border-subtle)] p-3 flex items-center justify-between gap-2">
+        <div className="shrink-0 border-t border-[var(--border-subtle)] p-3 flex items-center justify-between gap-2 bg-[var(--bg-surface)]">
           <div className="min-w-0">
             <p className="truncate text-xs font-medium text-[var(--text-primary)]">
               {user.fullName}
@@ -375,9 +375,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Column */}
-      <div className="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+      <div className="flex-1 flex flex-col min-w-0 md:h-full md:overflow-hidden pb-20 md:pb-0">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 h-14 flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur px-4 md:px-6">
+        <header className="sticky top-0 md:static z-30 h-14 shrink-0 flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur px-4 md:px-6">
           <div className="flex items-center gap-2 min-w-0">
             <span className="md:hidden inline-flex h-7 w-7 items-center justify-center rounded-md bg-[var(--brand-primary)] text-white text-xs font-bold shrink-0">
               {user.organizationName.slice(0, 2).toUpperCase()}
@@ -409,8 +409,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto min-w-0">
-          {children}
+        <main className="flex-1 min-h-0 md:overflow-y-auto p-4 md:p-6">
+          <div className="max-w-7xl w-full mx-auto min-w-0">{children}</div>
         </main>
       </div>
 
