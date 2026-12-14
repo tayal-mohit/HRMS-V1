@@ -17,6 +17,7 @@ import {
   Button,
   Card,
   ResponsiveSheet,
+  Select,
   StatusPill,
 } from "@hrms/ui";
 import { ApiRequestError, apiFetch } from "@/lib/api-client";
@@ -400,33 +401,34 @@ export default function EmployeesDirectoryPage() {
             className="w-full h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-9 pr-3 text-sm"
           />
         </div>
-        <select
-          aria-label="Filter by status"
+        <Select
+          ariaLabel="Filter by status"
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-sm"
-        >
-          <option value="">All Statuses</option>
-          <option value="active">Active</option>
-          <option value="probation">Probation</option>
-          <option value="on_notice">On Notice</option>
-          <option value="exited">Exited</option>
-          <option value="terminated">Terminated</option>
-          <option value="absconding">Absconding</option>
-        </select>
-        <select
-          aria-label="Filter by department"
+          onValueChange={setStatusFilter}
+          className="bg-[var(--bg-surface)]"
+          options={[
+            { value: "", label: "All Statuses" },
+            { value: "active", label: "Active" },
+            { value: "probation", label: "Probation" },
+            { value: "on_notice", label: "On Notice" },
+            { value: "exited", label: "Exited" },
+            { value: "terminated", label: "Terminated" },
+            { value: "absconding", label: "Absconding" },
+          ]}
+        />
+        <Select
+          ariaLabel="Filter by department"
           value={deptFilter}
-          onChange={(e) => setDeptFilter(e.target.value)}
-          className="h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-sm"
-        >
-          <option value="">All Departments</option>
-          {mastersQuery.data?.departments.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}
-            </option>
-          ))}
-        </select>
+          onValueChange={setDeptFilter}
+          className="bg-[var(--bg-surface)]"
+          options={[
+            { value: "", label: "All Departments" },
+            ...(mastersQuery.data?.departments.map((d) => ({
+              value: d.id,
+              label: d.name,
+            })) ?? []),
+          ]}
+        />
       </div>
 
       {/* Directory Table / Mobile Cards */}
@@ -622,68 +624,72 @@ export default function EmployeesDirectoryPage() {
               <label className="block text-xs font-medium mb-1">
                 Department
               </label>
-              <select
+              <Select
+                ariaLabel="Department"
                 value={departmentId}
-                onChange={(e) => setDepartmentId(e.target.value)}
-                className="w-full h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-sm"
-              >
-                <option value="">— Select —</option>
-                {mastersQuery.data?.departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setDepartmentId}
+                placeholder="Select department"
+                options={[
+                  { value: "", label: "Unassigned" },
+                  ...(mastersQuery.data?.departments.map((d) => ({
+                    value: d.id,
+                    label: d.name,
+                  })) ?? []),
+                ]}
+              />
             </div>
             <div>
               <label className="block text-xs font-medium mb-1">
                 Designation
               </label>
-              <select
+              <Select
+                ariaLabel="Designation"
                 value={designationId}
-                onChange={(e) => setDesignationId(e.target.value)}
-                className="w-full h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-sm"
-              >
-                <option value="">— Select —</option>
-                {mastersQuery.data?.designations.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setDesignationId}
+                placeholder="Select designation"
+                options={[
+                  { value: "", label: "Unassigned" },
+                  ...(mastersQuery.data?.designations.map((d) => ({
+                    value: d.id,
+                    label: d.name,
+                  })) ?? []),
+                ]}
+              />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium mb-1">Location</label>
-              <select
+              <Select
+                ariaLabel="Location"
                 value={locationId}
-                onChange={(e) => setLocationId(e.target.value)}
-                className="w-full h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-sm"
-              >
-                <option value="">— Select —</option>
-                {mastersQuery.data?.locations.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.name}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setLocationId}
+                placeholder="Select location"
+                options={[
+                  { value: "", label: "Unassigned" },
+                  ...(mastersQuery.data?.locations.map((l) => ({
+                    value: l.id,
+                    label: l.name,
+                  })) ?? []),
+                ]}
+              />
             </div>
             <div>
               <label className="block text-xs font-medium mb-1">Grade</label>
-              <select
+              <Select
+                ariaLabel="Grade"
                 value={gradeId}
-                onChange={(e) => setGradeId(e.target.value)}
-                className="w-full h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-sm"
-              >
-                <option value="">— Select —</option>
-                {mastersQuery.data?.grades.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setGradeId}
+                placeholder="Select grade"
+                options={[
+                  { value: "", label: "Unassigned" },
+                  ...(mastersQuery.data?.grades.map((g) => ({
+                    value: g.id,
+                    label: g.name,
+                  })) ?? []),
+                ]}
+              />
             </div>
           </div>
 
@@ -692,44 +698,52 @@ export default function EmployeesDirectoryPage() {
               <label className="block text-xs font-medium mb-1">
                 Reporting Manager
               </label>
-              <select
+              <Select
+                ariaLabel="Reporting Manager"
                 value={reportingManagerId}
-                onChange={(e) => setReportingManagerId(e.target.value)}
-                className="w-full h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-sm"
-              >
-                <option value="">— Top / None —</option>
-                {rows.map((emp) => (
-                  <option key={emp.id} value={emp.id}>
-                    {emp.fullName} ({emp.employeeCode})
-                  </option>
-                ))}
-              </select>
+                onValueChange={setReportingManagerId}
+                placeholder="Top / None"
+                options={[
+                  { value: "", label: "Top / None" },
+                  ...rows.map((emp) => ({
+                    value: emp.id,
+                    label: emp.fullName,
+                    description: emp.employeeCode,
+                  })),
+                ]}
+              />
             </div>
             <div>
               <label className="block text-xs font-medium mb-1">
                 Employment / Workforce
               </label>
               <div className="grid grid-cols-2 gap-1.5">
-                <select
+                <Select
+                  size="sm"
+                  ariaLabel="Employment Type"
                   value={employmentType}
-                  onChange={(e) => setEmploymentType(e.target.value)}
-                  className="h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1.5 text-xs"
-                >
-                  <option value="full_time">Full Time</option>
-                  <option value="probation">Probation</option>
-                  <option value="intern">Intern</option>
-                  <option value="contract">Contract</option>
-                </select>
-                <select
+                  onValueChange={setEmploymentType}
+                  className="h-10"
+                  options={[
+                    { value: "full_time", label: "Full Time" },
+                    { value: "probation", label: "Probation" },
+                    { value: "intern", label: "Intern" },
+                    { value: "contract", label: "Contract" },
+                  ]}
+                />
+                <Select
+                  size="sm"
+                  ariaLabel="Workforce Type"
                   value={workforceType}
-                  onChange={(e) =>
-                    setWorkforceType(e.target.value as "onroll" | "offroll")
+                  onValueChange={(v) =>
+                    setWorkforceType(v as "onroll" | "offroll")
                   }
-                  className="h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1.5 text-xs"
-                >
-                  <option value="onroll">On-Roll</option>
-                  <option value="offroll">Off-Roll</option>
-                </select>
+                  className="h-10"
+                  options={[
+                    { value: "onroll", label: "On-Roll" },
+                    { value: "offroll", label: "Off-Roll" },
+                  ]}
+                />
               </div>
             </div>
           </div>

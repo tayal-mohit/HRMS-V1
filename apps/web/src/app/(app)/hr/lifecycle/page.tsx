@@ -21,6 +21,7 @@ import {
   Button,
   Card,
   ResponsiveSheet,
+  Select,
   StatusPill,
   cn,
 } from "@hrms/ui";
@@ -1352,19 +1353,19 @@ export default function HrLifecyclePage() {
         >
           <div>
             <label className="block text-xs font-medium mb-1">Employee *</label>
-            <select
+            <Select
               required
+              ariaLabel="Employee"
               value={employeeId}
-              onChange={(e) => setEmployeeId(e.target.value)}
-              className="w-full h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-sm"
-            >
-              <option value="">— Select Employee —</option>
-              {employeesQuery.data?.employees.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.fullName} ({e.employeeCode})
-                </option>
-              ))}
-            </select>
+              onValueChange={setEmployeeId}
+              placeholder="Select employee"
+              options={
+                employeesQuery.data?.employees.map((e) => ({
+                  value: e.id,
+                  label: `${e.fullName} (${e.employeeCode})`,
+                })) ?? []
+              }
+            />
           </div>
 
           {sheet === "transfer" ? (
@@ -1374,51 +1375,54 @@ export default function HrLifecyclePage() {
                   <label className="block text-xs font-medium mb-1">
                     Category
                   </label>
-                  <select
+                  <Select
+                    ariaLabel="Category"
                     value={category}
-                    onChange={(e) =>
-                      setCategory(e.target.value as "permanent" | "deputation")
+                    onValueChange={(v) =>
+                      setCategory(v as "permanent" | "deputation")
                     }
-                    className="w-full h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-sm"
-                  >
-                    <option value="permanent">Permanent</option>
-                    <option value="deputation">Deputation (Temporary)</option>
-                  </select>
+                    options={[
+                      { value: "permanent", label: "Permanent" },
+                      { value: "deputation", label: "Deputation (Temporary)" },
+                    ]}
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-medium mb-1">
                     Target Location
                   </label>
-                  <select
+                  <Select
+                    ariaLabel="Target Location"
                     value={toLocationId}
-                    onChange={(e) => setToLocationId(e.target.value)}
-                    className="w-full h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-sm"
-                  >
-                    <option value="">— Keep Same —</option>
-                    {mastersQuery.data?.locations.map((l) => (
-                      <option key={l.id} value={l.id}>
-                        {l.name}
-                      </option>
-                    ))}
-                  </select>
+                    onValueChange={setToLocationId}
+                    placeholder="Keep Same"
+                    options={[
+                      { value: "", label: "Keep Same" },
+                      ...(mastersQuery.data?.locations.map((l) => ({
+                        value: l.id,
+                        label: l.name,
+                      })) ?? []),
+                    ]}
+                  />
                 </div>
               </div>
               <div>
                 <label className="block text-xs font-medium mb-1">
                   Target Department
                 </label>
-                <select
+                <Select
+                  ariaLabel="Target Department"
                   value={toDepartmentId}
-                  onChange={(e) => setToDepartmentId(e.target.value)}
-                  className="w-full h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-sm"
-                >
-                  <option value="">— Keep Same —</option>
-                  {mastersQuery.data?.departments.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={setToDepartmentId}
+                  placeholder="Keep Same"
+                  options={[
+                    { value: "", label: "Keep Same" },
+                    ...(mastersQuery.data?.departments.map((d) => ({
+                      value: d.id,
+                      label: d.name,
+                    })) ?? []),
+                  ]}
+                />
               </div>
             </>
           ) : null}
@@ -1428,19 +1432,19 @@ export default function HrLifecyclePage() {
               <label className="block text-xs font-medium mb-1">
                 Target Designation *
               </label>
-              <select
+              <Select
                 required
+                ariaLabel="Target Designation"
                 value={targetDesignationId}
-                onChange={(e) => setTargetDesignationId(e.target.value)}
-                className="w-full h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-sm"
-              >
-                <option value="">— Select Target Role —</option>
-                {mastersQuery.data?.designations.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setTargetDesignationId}
+                placeholder="Select target role"
+                options={
+                  mastersQuery.data?.designations.map((d) => ({
+                    value: d.id,
+                    label: d.name,
+                  })) ?? []
+                }
+              />
             </div>
           ) : null}
 
@@ -1449,19 +1453,19 @@ export default function HrLifecyclePage() {
               <label className="block text-xs font-medium mb-1">
                 Letter Template *
               </label>
-              <select
+              <Select
                 required
+                ariaLabel="Letter Template"
                 value={templateId}
-                onChange={(e) => setTemplateId(e.target.value)}
-                className="w-full h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-sm"
-              >
-                <option value="">— Select Template —</option>
-                {mastersQuery.data?.letterTemplates.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name} ({t.languageCode.toUpperCase()})
-                  </option>
-                ))}
-              </select>
+                onValueChange={setTemplateId}
+                placeholder="Select template"
+                options={
+                  mastersQuery.data?.letterTemplates.map((t) => ({
+                    value: t.id,
+                    label: `${t.name} (${t.languageCode.toUpperCase()})`,
+                  })) ?? []
+                }
+              />
             </div>
           ) : null}
 
@@ -1470,18 +1474,19 @@ export default function HrLifecyclePage() {
               <label className="block text-xs font-medium mb-1">
                 Resignation Reason
               </label>
-              <select
+              <Select
+                ariaLabel="Resignation Reason"
                 value={resignationReasonId}
-                onChange={(e) => setResignationReasonId(e.target.value)}
-                className="w-full h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-sm"
-              >
-                <option value="">— Optional —</option>
-                {mastersQuery.data?.resignationReasons.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setResignationReasonId}
+                placeholder="Optional"
+                options={[
+                  { value: "", label: "Optional (None)" },
+                  ...(mastersQuery.data?.resignationReasons.map((r) => ({
+                    value: r.id,
+                    label: r.name,
+                  })) ?? []),
+                ]}
+              />
             </div>
           ) : null}
 

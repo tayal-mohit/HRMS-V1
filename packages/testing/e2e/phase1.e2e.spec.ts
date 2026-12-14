@@ -18,6 +18,18 @@ async function logout(page: Page) {
   await page.waitForURL("**/login");
 }
 
+async function chooseDropdownOption(
+  page: Page,
+  trigger: ReturnType<Page["getByRole"]>,
+  optionText: string | RegExp
+) {
+  await trigger.click();
+  const listbox = page.getByRole("listbox");
+  await expect(listbox).toBeVisible();
+  await listbox.getByRole("option", { name: optionText }).first().click();
+  await expect(listbox).toBeHidden();
+}
+
 async function authedApi<T>(
   page: Page,
   path: string,
@@ -69,6 +81,20 @@ test.describe.serial("HRMS Phase 1 — Multi-Tenant Masters (M0) & Employee Life
     await page.getByRole("link", { name: "Org Masters" }).click();
     await page.waitForURL("**/masters");
     await expect(page.getByText("Organization Masters Hub (M0)")).toBeVisible();
+
+    // Verify custom branded dropdown inside Create Location drawer (no native <select>!)
+    await page.getByRole("button", { name: "New Location" }).click();
+    const locDialog = page.getByRole("dialog", { name: "Create Location" });
+    await expect(locDialog.locator("select")).toHaveCount(0);
+    await chooseDropdownOption(
+      page,
+      locDialog.getByRole("combobox", { name: "State" }),
+      "Karnataka"
+    );
+    await expect(
+      locDialog.getByRole("combobox", { name: "State" })
+    ).toContainText("Karnataka");
+    await locDialog.getByRole("button", { name: "Cancel" }).click();
 
     // Create new department in Org A
     await page.getByRole("button", { name: "Departments" }).click();
@@ -297,8 +323,12 @@ test.describe.serial("HRMS Phase 1 — Multi-Tenant Masters (M0) & Employee Life
     const trDialog = page.getByRole("dialog", {
       name: "Create Transfer Request",
     });
-    await trDialog.locator("select").first().selectOption(createdEmpId);
     await trDialog.locator("textarea").fill("Permanent branch expansion transfer");
+    await chooseDropdownOption(
+      page,
+      trDialog.getByRole("combobox", { name: "Employee" }),
+      `Kiran Verma ${runStamp}`
+    );
     await trDialog.getByRole("button", { name: "Submit" }).click();
     await expect(trDialog).toBeHidden();
 
@@ -315,7 +345,11 @@ test.describe.serial("HRMS Phase 1 — Multi-Tenant Masters (M0) & Employee Life
     await page.getByRole("button", { name: "Absconding" }).click();
     await page.getByRole("button", { name: "Log Absconding" }).click();
     const absDialog = page.getByRole("dialog", { name: "Log Absconding Case" });
-    await absDialog.locator("select").first().selectOption(createdEmpId);
+    await chooseDropdownOption(
+      page,
+      absDialog.getByRole("combobox", { name: "Employee" }),
+      `Kiran Verma ${runStamp}`
+    );
     await absDialog.getByRole("button", { name: "Submit" }).click();
     await expect(absDialog).toBeHidden();
 
@@ -337,15 +371,16 @@ test.describe.serial("HRMS Phase 1 — Multi-Tenant Masters (M0) & Employee Life
     const ltrDialog = page.getByRole("dialog", {
       name: "Issue Dynamic HR Letter",
     });
-    await ltrDialog.locator("select").nth(0).selectOption(createdEmpId);
-    const hiOpt = await ltrDialog
-      .locator("select")
-      .nth(1)
-      .locator("option", { hasText: "(HI)" })
-      .first()
-      .getAttribute("value");
-    expect(hiOpt).toBeTruthy();
-    await ltrDialog.locator("select").nth(1).selectOption(hiOpt!);
+    await chooseDropdownOption(
+      page,
+      ltrDialog.getByRole("combobox", { name: "Employee" }),
+      `Kiran Verma ${runStamp}`
+    );
+    await chooseDropdownOption(
+      page,
+      ltrDialog.getByRole("combobox", { name: "Letter Template" }),
+      /\(HI\)/
+    );
     await ltrDialog.getByRole("button", { name: "Submit" }).click();
     await expect(ltrDialog).toBeHidden();
 
@@ -373,7 +408,11 @@ test.describe.serial("HRMS Phase 1 — Multi-Tenant Masters (M0) & Employee Life
     const resigDialog = page.getByRole("dialog", {
       name: "Log Resignation (On Behalf)",
     });
-    await resigDialog.locator("select").first().selectOption(createdEmpId);
+    await chooseDropdownOption(
+      page,
+      resigDialog.getByRole("combobox", { name: "Employee" }),
+      `Kiran Verma ${runStamp}`
+    );
     await resigDialog.locator('input[type="date"]').fill("2026-06-30");
     await resigDialog.locator("textarea").fill("Relocating to another city");
     await resigDialog.getByRole("button", { name: "Submit" }).click();

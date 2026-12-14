@@ -9,6 +9,7 @@ import {
   Button,
   Card,
   ResponsiveSheet,
+  Select,
   StatusPill,
   cn,
 } from "@hrms/ui";
@@ -1016,18 +1017,20 @@ export default function MastersHubPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium mb-1">Type</label>
-                  <select
+                  <Select
+                    size="lg"
+                    ariaLabel="Location Type"
                     value={locType}
-                    onChange={(e) => setLocType(e.target.value)}
-                    className="w-full h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm"
-                  >
-                    <option value="headquarters">Headquarters</option>
-                    <option value="branch">Branch</option>
-                    <option value="store">Store</option>
-                    <option value="warehouse">Warehouse</option>
-                    <option value="site">Site</option>
-                    <option value="remote">Remote</option>
-                  </select>
+                    onValueChange={setLocType}
+                    options={[
+                      { value: "headquarters", label: "Headquarters" },
+                      { value: "branch", label: "Branch" },
+                      { value: "store", label: "Store" },
+                      { value: "warehouse", label: "Warehouse" },
+                      { value: "site", label: "Site" },
+                      { value: "remote", label: "Remote" },
+                    ]}
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-medium mb-1">City</label>
@@ -1044,35 +1047,39 @@ export default function MastersHubPage() {
                   <label className="block text-xs font-medium mb-1">
                     Region
                   </label>
-                  <select
+                  <Select
+                    size="lg"
+                    ariaLabel="Region"
                     value={regionId}
-                    onChange={(e) => setRegionId(e.target.value)}
-                    className="w-full h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm"
-                  >
-                    <option value="">— Optional —</option>
-                    {data?.regions.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.name}
-                      </option>
-                    ))}
-                  </select>
+                    onValueChange={setRegionId}
+                    placeholder="Optional"
+                    options={[
+                      { value: "", label: "Optional (None)" },
+                      ...(data?.regions.map((r) => ({
+                        value: r.id,
+                        label: r.name,
+                      })) ?? []),
+                    ]}
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-medium mb-1">
                     State
                   </label>
-                  <select
+                  <Select
+                    size="lg"
+                    ariaLabel="State"
                     value={stateId}
-                    onChange={(e) => setStateId(e.target.value)}
-                    className="w-full h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm"
-                  >
-                    <option value="">— Optional —</option>
-                    {data?.states.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
+                    onValueChange={setStateId}
+                    placeholder="Optional"
+                    options={[
+                      { value: "", label: "Optional (None)" },
+                      ...(data?.states.map((s) => ({
+                        value: s.id,
+                        label: s.name,
+                      })) ?? []),
+                    ]}
+                  />
                 </div>
               </div>
             </>
@@ -1084,18 +1091,20 @@ export default function MastersHubPage() {
                 <label className="block text-xs font-medium mb-1">
                   Unit Type
                 </label>
-                <select
+                <Select
+                  size="lg"
+                  ariaLabel="Unit Type"
                   value={deptType}
-                  onChange={(e) => setDeptType(e.target.value)}
-                  className="w-full h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm"
-                >
-                  <option value="headquarters">Headquarters</option>
-                  <option value="branch">Branch</option>
-                  <option value="store">Store</option>
-                  <option value="warehouse">Warehouse</option>
-                  <option value="site">Site</option>
-                  <option value="remote">Remote</option>
-                </select>
+                  onValueChange={setDeptType}
+                  options={[
+                    { value: "headquarters", label: "Headquarters" },
+                    { value: "branch", label: "Branch" },
+                    { value: "store", label: "Store" },
+                    { value: "warehouse", label: "Warehouse" },
+                    { value: "site", label: "Site" },
+                    { value: "remote", label: "Remote" },
+                  ]}
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium mb-1">
@@ -1131,18 +1140,20 @@ export default function MastersHubPage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-medium mb-1">Band</label>
-                <select
+                <Select
+                  size="lg"
+                  ariaLabel="Band"
                   value={bandId}
-                  onChange={(e) => setBandId(e.target.value)}
-                  className="w-full h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm"
-                >
-                  <option value="">— Optional —</option>
-                  {data?.bands.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={setBandId}
+                  placeholder="Optional"
+                  options={[
+                    { value: "", label: "Optional (None)" },
+                    ...(data?.bands.map((b) => ({
+                      value: b.id,
+                      label: b.name,
+                    })) ?? []),
+                  ]}
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium mb-1">
@@ -1166,33 +1177,37 @@ export default function MastersHubPage() {
                 <label className="block text-xs font-medium mb-1">
                   Department
                 </label>
-                <select
+                <Select
+                  size="lg"
+                  ariaLabel="Department"
                   value={departmentId}
-                  onChange={(e) => setDepartmentId(e.target.value)}
-                  className="w-full h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm"
-                >
-                  <option value="">— Any —</option>
-                  {data?.departments.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={setDepartmentId}
+                  placeholder="Any"
+                  options={[
+                    { value: "", label: "Any Department" },
+                    ...(data?.departments.map((d) => ({
+                      value: d.id,
+                      label: d.name,
+                    })) ?? []),
+                  ]}
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium mb-1">Band</label>
-                <select
+                <Select
+                  size="lg"
+                  ariaLabel="Band"
                   value={bandId}
-                  onChange={(e) => setBandId(e.target.value)}
-                  className="w-full h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm"
-                >
-                  <option value="">— Any —</option>
-                  {data?.bands.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={setBandId}
+                  placeholder="Any"
+                  options={[
+                    { value: "", label: "Any Band" },
+                    ...(data?.bands.map((b) => ({
+                      value: b.id,
+                      label: b.name,
+                    })) ?? []),
+                  ]}
+                />
               </div>
             </div>
           ) : null}
@@ -1201,16 +1216,18 @@ export default function MastersHubPage() {
             <div className="grid grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs font-medium mb-1">Type</label>
-                <select
+                <Select
+                  size="lg"
+                  ariaLabel="Employment Type"
                   value={empType}
-                  onChange={(e) => setEmpType(e.target.value)}
-                  className="w-full h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-sm"
-                >
-                  <option value="full_time">Full Time</option>
-                  <option value="probation">Probation</option>
-                  <option value="contract">Contract</option>
-                  <option value="intern">Intern</option>
-                </select>
+                  onValueChange={setEmpType}
+                  options={[
+                    { value: "full_time", label: "Full Time" },
+                    { value: "probation", label: "Probation" },
+                    { value: "contract", label: "Contract" },
+                    { value: "intern", label: "Intern" },
+                  ]}
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium mb-1">
@@ -1250,35 +1267,37 @@ export default function MastersHubPage() {
                   <label className="block text-xs font-medium mb-1">
                     Letter Type
                   </label>
-                  <select
+                  <Select
+                    size="lg"
+                    ariaLabel="Letter Type"
                     value={templateType}
-                    onChange={(e) => setTemplateType(e.target.value)}
-                    className="w-full h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm"
-                  >
-                    <option value="appointment">Appointment</option>
-                    <option value="confirmation">Confirmation</option>
-                    <option value="promotion">Promotion</option>
-                    <option value="transfer">Transfer</option>
-                    <option value="relieving">Relieving</option>
-                    <option value="absconding">Absconding</option>
-                    <option value="warning">Warning</option>
-                    <option value="custom">Custom</option>
-                  </select>
+                    onValueChange={setTemplateType}
+                    options={[
+                      { value: "appointment", label: "Appointment" },
+                      { value: "confirmation", label: "Confirmation" },
+                      { value: "promotion", label: "Promotion" },
+                      { value: "transfer", label: "Transfer" },
+                      { value: "relieving", label: "Relieving" },
+                      { value: "absconding", label: "Absconding" },
+                      { value: "warning", label: "Warning" },
+                      { value: "custom", label: "Custom" },
+                    ]}
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-medium mb-1">
                     Language
                   </label>
-                  <select
+                  <Select
+                    size="lg"
+                    ariaLabel="Language"
                     value={languageCode}
-                    onChange={(e) =>
-                      setLanguageCode(e.target.value as "en" | "hi")
-                    }
-                    className="w-full h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm"
-                  >
-                    <option value="en">English (en)</option>
-                    <option value="hi">Hindi / Devanagari (hi)</option>
-                  </select>
+                    onValueChange={(v) => setLanguageCode(v as "en" | "hi")}
+                    options={[
+                      { value: "en", label: "English (en)" },
+                      { value: "hi", label: "Hindi / Devanagari (hi)" },
+                    ]}
+                  />
                 </div>
               </div>
               <div>

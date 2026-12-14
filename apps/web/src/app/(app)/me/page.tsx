@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, FileSignature, Save, UserCircle, UserMinus } from "lucide-react";
-import { Button, Card, ResponsiveSheet, StatusPill } from "@hrms/ui";
+import { Button, Card, ResponsiveSheet, Select, StatusPill } from "@hrms/ui";
 import { ApiRequestError, apiFetch } from "@/lib/api-client";
 
 interface MyProfileResponse {
@@ -514,18 +514,20 @@ export default function EmployeeSelfServicePage() {
             <label className="block text-xs font-medium mb-1">
               Resignation Reason
             </label>
-            <select
+            <Select
+              size="lg"
+              ariaLabel="Resignation Reason"
               value={reasonId}
-              onChange={(e) => setReasonId(e.target.value)}
-              className="w-full h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm"
-            >
-              <option value="">— Select Reason —</option>
-              {mastersQuery.data?.resignationReasons.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
+              onValueChange={setReasonId}
+              placeholder="Select reason"
+              options={[
+                { value: "", label: "Optional (None)" },
+                ...(mastersQuery.data?.resignationReasons.map((r) => ({
+                  value: r.id,
+                  label: r.name,
+                })) ?? []),
+              ]}
+            />
           </div>
           <div>
             <label className="block text-xs font-medium mb-1">
