@@ -365,17 +365,19 @@ test.describe.serial("HRMS Phase 1 — Multi-Tenant Masters (M0) & Employee Life
     expect(createdEmpId).toBeTruthy();
     await loginAs(page, "cxo@acme.local");
 
-    // Submit resignation on behalf of Kiran Verma
-    const resigRes = await authedApi(page, "/api/v1/hr/resignations", "POST", {
-      employeeId: createdEmpId,
-      requestedRelievingDate: "2026-06-30",
-      comments: "Relocating to another city",
-    });
-    expect(resigRes.status).toBe(201);
-
+    // Log resignation on behalf of Kiran Verma directly via HR Lifecycle UI
     await page.getByRole("link", { name: "HR Lifecycle" }).click();
     await page.waitForURL("**/hr/lifecycle");
     await page.getByRole("button", { name: "Resignations" }).click();
+    await page.getByRole("button", { name: "Log Resignation" }).click();
+    const resigDialog = page.getByRole("dialog", {
+      name: "Log Resignation (On Behalf)",
+    });
+    await resigDialog.locator("select").first().selectOption(createdEmpId);
+    await resigDialog.locator('input[type="date"]').fill("2026-06-30");
+    await resigDialog.locator("textarea").fill("Relocating to another city");
+    await resigDialog.getByRole("button", { name: "Submit" }).click();
+    await expect(resigDialog).toBeHidden();
 
     const resRow = page
       .locator("tr", { hasText: `Kiran Verma ${runStamp}` })

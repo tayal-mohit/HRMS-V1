@@ -74,6 +74,7 @@ export default function EmployeeSelfServicePage() {
 
   // Resignation submit sheet
   const [resigOpen, setResigOpen] = React.useState(false);
+  const [reasonId, setReasonId] = React.useState("");
   const [relievingDate, setRelievingDate] = React.useState("2026-06-30");
   const [resigComment, setResigComment] = React.useState("");
   const [resigErr, setResigErr] = React.useState<string | null>(null);
@@ -81,6 +82,14 @@ export default function EmployeeSelfServicePage() {
   const profileQuery = useQuery({
     queryKey: ["hr", "employees", "me"],
     queryFn: () => apiFetch<MyProfileResponse>("/api/v1/hr/employees/me"),
+  });
+
+  const mastersQuery = useQuery({
+    queryKey: ["masters", "overview"],
+    queryFn: () =>
+      apiFetch<{
+        resignationReasons: Array<{ id: string; code: string; name: string }>;
+      }>("/api/v1/masters/overview"),
   });
 
   React.useEffect(() => {
@@ -148,6 +157,7 @@ export default function EmployeeSelfServicePage() {
       apiFetch("/api/v1/hr/resignations", {
         method: "POST",
         body: JSON.stringify({
+          reasonId: reasonId || null,
           requestedRelievingDate: relievingDate,
           comments: resigComment.trim() || undefined,
         }),
@@ -500,6 +510,23 @@ export default function EmployeeSelfServicePage() {
           }}
           className="space-y-4"
         >
+          <div>
+            <label className="block text-xs font-medium mb-1">
+              Resignation Reason
+            </label>
+            <select
+              value={reasonId}
+              onChange={(e) => setReasonId(e.target.value)}
+              className="w-full h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm"
+            >
+              <option value="">— Select Reason —</option>
+              {mastersQuery.data?.resignationReasons.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+          </div>
           <div>
             <label className="block text-xs font-medium mb-1">
               Requested Last Working Day *

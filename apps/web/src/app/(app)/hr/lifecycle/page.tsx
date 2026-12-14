@@ -48,6 +48,7 @@ interface MastersOpt {
   departments: Array<{ id: string; name: string }>;
   designations: Array<{ id: string; name: string }>;
   grades: Array<{ id: string; name: string }>;
+  resignationReasons: Array<{ id: string; code: string; name: string }>;
   letterTemplates: Array<{
     id: string;
     code: string;
@@ -183,9 +184,16 @@ export default function HrLifecyclePage() {
 
   // Create modal kinds
   const [sheet, setSheet] = React.useState<
-    null | "transfer" | "promotion" | "pip" | "absconding" | "letter"
+    | null
+    | "transfer"
+    | "promotion"
+    | "pip"
+    | "resignation"
+    | "absconding"
+    | "letter"
   >(null);
   const [employeeId, setEmployeeId] = React.useState("");
+  const [resignationReasonId, setResignationReasonId] = React.useState("");
   const [category, setCategory] = React.useState<"permanent" | "deputation">(
     "permanent"
   );
@@ -339,6 +347,17 @@ export default function HrLifecyclePage() {
           }),
         });
       }
+      if (sheet === "resignation") {
+        return apiFetch("/api/v1/hr/resignations", {
+          method: "POST",
+          body: JSON.stringify({
+            employeeId,
+            reasonId: resignationReasonId || null,
+            requestedRelievingDate: fromDate,
+            comments: reason.trim() || undefined,
+          }),
+        });
+      }
       if (sheet === "absconding") {
         return apiFetch("/api/v1/hr/absconding", {
           method: "POST",
@@ -483,7 +502,7 @@ export default function HrLifecyclePage() {
                   <StatusPill
                     label={t.status}
                     tone={
-                      t.status === "approved"
+                      t.status === "completed" || t.status === "approved"
                         ? "success"
                         : t.status === "rejected"
                           ? "danger"
@@ -859,10 +878,18 @@ export default function HrLifecyclePage() {
       {/* 5. RESIGNATIONS */}
       {tab === "resignations" ? (
         <div className="space-y-4">
-          <h3 className="text-sm font-semibold flex items-center gap-1.5">
-            <UserMinus className="h-4 w-4" />
-            Resignation Queue (Manager Review → HR Approval → Auto-Clearance)
-          </h3>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold flex items-center gap-1.5">
+              <UserMinus className="h-4 w-4" />
+              Resignation Queue (Manager Review → HR Approval → Auto-Clearance)
+            </h3>
+            {canManageHr ? (
+              <Button size="sm" onClick={() => openCreate("resignation")}>
+                <Plus className="h-4 w-4" />
+                Log Resignation
+              </Button>
+            ) : null}
+          </div>
           <AdaptiveDataView
             rows={resignationsQ.data?.resignations ?? []}
             rowKey={(r) => r.id}
@@ -1171,6 +1198,27 @@ export default function HrLifecyclePage() {
                       >
                         Returned
                       </Button>
+                      {a.stage === "hr_review" ? (
+                        <Button
+                          size="sm"
+                          variant="danger"
+                          onClick={() =>
+                            runAction.mutate({
+                              url: `/api/v1/hr/absconding/${a.id}/action`,
+                              body: {
+                                action: "hr_decision",
+                                hrDecision: "terminate",
+                                remarks:
+                                  "Explicit HR termination sign-off after absconding review.",
+                              },
+                              successMessage:
+                                "HR termination sign-off recorded; employee terminated and sessions revoked.",
+                            })
+                          }
+                        >
+                          HR Terminate
+                        </Button>
+                      ) : null}
                     </div>
                   ) : (
                     "—"
@@ -1288,9 +1336,11 @@ export default function HrLifecyclePage() {
               ? "Nominate Promotion"
               : sheet === "pip"
                 ? "Initiate PIP Case"
-                : sheet === "absconding"
-                  ? "Log Absconding Case"
-                  : "Issue Dynamic HR Letter"
+                : sheet === "resignation"
+                  ? "Log Resignation (On Behalf)"
+                  : sheet === "absconding"
+                    ? "Log Absconding Case"
+                    : "Issue Dynamic HR Letter"
         }
       >
         <form
@@ -1415,10 +1465,34 @@ export default function HrLifecyclePage() {
             </div>
           ) : null}
 
+          {sheet === "resignation" ? (
+            <div>
+              <label className="block text-xs font-medium mb-1">
+                Resignation Reason
+              </label>
+              <select
+                value={resignationReasonId}
+                onChange={(e) => setResignationReasonId(e.target.value)}
+                className="w-full h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-sm"
+              >
+                <option value="">— Optional —</option>
+                {mastersQuery.data?.resignationReasons.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
+
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium mb-1">
-                {sheet === "absconding" ? "Absence Start Date" : "Effective Date"}
+                {sheet === "absconding"
+                  ? "Absence Start Date"
+                  : sheet === "resignation"
+                    ? "Requested Last Working Day"
+                    : "Effective Date"}
               </label>
               <input
                 required
@@ -1464,8 +1538,8 @@ export default function HrLifecyclePage() {
                 {sheet === "promotion" ? "Justification *" : "Reason / Remarks *"}
               </label>
               <textarea
-                required={sheet !== "absconding"}
-                minLength={5}
+                required={sheet !== "absconding" && sheet !== "resignation"}
+                minLength={sheet === "absconding" || sheet === "resignation" ? 0 : 5}
                 rows={3}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}

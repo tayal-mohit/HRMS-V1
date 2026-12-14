@@ -168,7 +168,7 @@ export default function MastersHubPage() {
   const [languageCode, setLanguageCode] = React.useState<"en" | "hi">("en");
   const [subject, setSubject] = React.useState("");
   const [bodyHtml, setBodyHtml] = React.useState(
-    "<p>Dear {{employee_name}},</p><p>This letter confirms your update with {{organization_name}} effective {{effective_date}}.</p>"
+    "<p>Dear {{employeeName}},</p><p>This letter confirms your update with {{organizationName}} effective {{effectiveDate}}.</p>"
   );
   const [licenseNumber, setLicenseNumber] = React.useState("");
   const [contactName, setContactName] = React.useState("");
@@ -1294,9 +1294,9 @@ export default function MastersHubPage() {
               </div>
               <div>
                 <label className="block text-xs font-medium mb-1">
-                  HTML Body (supports &#123;&#123;employee_name&#125;&#125;,
-                  &#123;&#123;organization_name&#125;&#125;,
-                  &#123;&#123;effective_date&#125;&#125;)
+                  HTML Body (supports &#123;&#123;employeeName&#125;&#125;,
+                  &#123;&#123;organizationName&#125;&#125;,
+                  &#123;&#123;effectiveDate&#125;&#125;)
                 </label>
                 <textarea
                   required

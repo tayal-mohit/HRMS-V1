@@ -409,8 +409,9 @@ export default function EmployeesDirectoryPage() {
           <option value="">All Statuses</option>
           <option value="active">Active</option>
           <option value="probation">Probation</option>
-          <option value="notice_period">Notice Period</option>
+          <option value="on_notice">On Notice</option>
           <option value="exited">Exited</option>
+          <option value="terminated">Terminated</option>
           <option value="absconding">Absconding</option>
         </select>
         <select
