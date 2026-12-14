@@ -430,7 +430,7 @@ export default function MastersHubPage() {
           <AdaptiveDataView
             rows={data.locations}
             rowKey={(l) => l.id}
-            maxHeightClassName="max-h-[calc(100vh-370px)] min-h-[220px]"
+            maxHeightClassName="h-[calc(100vh-365px)] min-h-[240px]"
             columns={[
               {
                 key: "name",
@@ -513,6 +513,7 @@ export default function MastersHubPage() {
           <AdaptiveDataView
             rows={data.departments}
             rowKey={(d) => d.id}
+            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "name",
@@ -647,7 +648,7 @@ export default function MastersHubPage() {
           <AdaptiveDataView
             rows={data.designations}
             rowKey={(d) => d.id}
-            maxHeightClassName="max-h-[calc(100vh-430px)] min-h-[200px]"
+            maxHeightClassName="h-[calc(100vh-420px)] min-h-[220px]"
             columns={[
               {
                 key: "name",
@@ -821,7 +822,7 @@ export default function MastersHubPage() {
           <AdaptiveDataView
             rows={data.letterTemplates}
             rowKey={(t) => t.id}
-            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
+            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "name",
@@ -928,7 +929,7 @@ export default function MastersHubPage() {
           <AdaptiveDataView
             rows={data.contractors}
             rowKey={(c) => c.id}
-            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
+            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "name",

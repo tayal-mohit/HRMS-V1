@@ -436,7 +436,7 @@ export default function EmployeesDirectoryPage() {
         rows={rows}
         rowKey={(e) => e.id}
         emptyMessage="No employees match your filter criteria or security scope."
-        maxHeightClassName="max-h-[calc(100vh-390px)] min-h-[220px]"
+        maxHeightClassName="h-[calc(100vh-385px)] min-h-[240px]"
         columns={[
           {
             key: "employee",

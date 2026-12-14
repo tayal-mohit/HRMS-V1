@@ -86,7 +86,7 @@ export default function RolesAdminPage() {
         rows={rolesQuery.data?.roles ?? []}
         rowKey={(r) => r.id}
         initialPageSize={25}
-        maxHeightClassName="max-h-[calc(100vh-260px)] min-h-[260px]"
+        maxHeightClassName="h-[calc(100vh-250px)] min-h-[260px]"
         columns={[
           {
             key: "rank",

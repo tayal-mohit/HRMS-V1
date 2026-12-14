@@ -35,7 +35,7 @@ export default function UsersAdminPage() {
         rows={usersQuery.data?.users ?? []}
         rowKey={(u) => u.id}
         defaultSort={{ key: "rank", direction: "desc" }}
-        maxHeightClassName="max-h-[calc(100vh-260px)] min-h-[260px]"
+        maxHeightClassName="h-[calc(100vh-250px)] min-h-[260px]"
         columns={[
           {
             key: "user",

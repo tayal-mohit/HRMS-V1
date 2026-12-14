@@ -75,7 +75,7 @@ export default function AuditAdminPage() {
       <AdaptiveDataView
         rows={logsQuery.data?.logs ?? []}
         rowKey={(l) => l.id}
-        maxHeightClassName="max-h-[calc(100vh-270px)] min-h-[260px]"
+        maxHeightClassName="h-[calc(100vh-260px)] min-h-[260px]"
         columns={[
           {
             key: "time",

@@ -473,7 +473,7 @@ export default function HrLifecyclePage() {
             rows={transfersQ.data?.transfers ?? []}
             rowKey={(t) => t.id}
             emptyMessage="No transfers recorded yet."
-            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
+            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "emp",
@@ -605,7 +605,7 @@ export default function HrLifecyclePage() {
             rows={confirmationsQ.data?.confirmations ?? []}
             rowKey={(c) => c.id}
             emptyMessage="No confirmations scheduled."
-            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
+            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "emp",
@@ -717,7 +717,7 @@ export default function HrLifecyclePage() {
             rows={promotionsQ.data?.promotions ?? []}
             rowKey={(p) => p.id}
             emptyMessage="No promotion requests yet."
-            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
+            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "emp",
@@ -829,7 +829,7 @@ export default function HrLifecyclePage() {
             rows={pipsQ.data?.pips ?? []}
             rowKey={(p) => p.id}
             emptyMessage="No active or historical PIP cases."
-            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
+            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "emp",
@@ -920,7 +920,7 @@ export default function HrLifecyclePage() {
             rows={resignationsQ.data?.resignations ?? []}
             rowKey={(r) => r.id}
             emptyMessage="No resignations in your scope."
-            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
+            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "emp",
@@ -1155,7 +1155,7 @@ export default function HrLifecyclePage() {
             rows={abscondingQ.data?.cases ?? []}
             rowKey={(a) => a.id}
             emptyMessage="No absconding cases logged."
-            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
+            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "emp",
@@ -1294,7 +1294,7 @@ export default function HrLifecyclePage() {
             rows={lettersQ.data?.letters ?? []}
             rowKey={(l) => l.id}
             emptyMessage="No HR letters issued yet."
-            maxHeightClassName="max-h-[calc(100vh-320px)] min-h-[220px]"
+            maxHeightClassName="h-[calc(100vh-310px)] min-h-[240px]"
             columns={[
               {
                 key: "ref",

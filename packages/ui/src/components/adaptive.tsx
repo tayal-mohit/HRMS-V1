@@ -86,7 +86,7 @@ export function AdaptiveDataView<T>({
   pageSizeOptions = [10, 25, 50, 100],
   disablePagination = false,
   defaultSort,
-  maxHeightClassName = "max-h-[calc(100vh-380px)] min-h-[220px]",
+  maxHeightClassName = "h-[calc(100vh-385px)] min-h-[240px]",
 }: AdaptiveDataViewProps<T>) {
   const [sortState, setSortState] = React.useState<{
     key: string;
@@ -212,7 +212,7 @@ export function AdaptiveDataView<T>({
               </tr>
             </thead>
             <tbody>
-              {visibleRows.map((row, rowIdx) => (
+              {visibleRows.map((row) => (
                 <tr
                   key={rowKey(row)}
                   className="transition-colors hover:bg-[var(--bg-subtle)]/60"
@@ -221,9 +221,7 @@ export function AdaptiveDataView<T>({
                     <td
                       key={col.key}
                       className={cn(
-                        "px-4 py-3 tabular-nums text-[var(--text-primary)]",
-                        rowIdx < visibleRows.length - 1 &&
-                          "border-b border-[var(--border-subtle)]",
+                        "px-4 py-3 tabular-nums text-[var(--text-primary)] border-b border-[var(--border-subtle)]",
                         col.align === "right" && "text-right"
                       )}
                     >
